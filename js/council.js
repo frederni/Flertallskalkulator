@@ -131,14 +131,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function toggleParty(partyCard) {
-        partyCard.classList.toggle('selected');
-        const partyName = partyCard.dataset.name;
+    function toggleParty(partyCard, partyName) {
+        if (!partyName) {
+            partyName = partyCard.dataset.name;
+        }
+        
         if (selectedParties.has(partyName)) {
             selectedParties.delete(partyName);
         } else {
             selectedParties.add(partyName);
         }
+        
+        const card = document.querySelector(`[data-name="${partyName}"]`);
+        if (card) {
+            card.classList.toggle('selected');
+        }
+        
         updateResults();
     }
 
@@ -199,46 +207,52 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSelectedParties(selectedArray) {
         selectedPartyTags.innerHTML = '';
 
-        if (selectedArray.length === 0) {
-            selectedPartyTags.innerHTML = '<span class="info-text">Ingen partier valgt.</span>';
-            return;
-        }
+        parties.forEach(party => {
+            const isSelected = selectedArray.includes(party.name);
+            
+            const chip = document.createElement('span');
+            chip.className = 'party-chip';
+            chip.style.cursor = 'pointer';
+            chip.style.borderColor = party.color;
+            chip.style.backgroundColor = isSelected ? `${party.color}22` : '#e0e0e0';
+            chip.style.opacity = isSelected ? '1' : '0.5';
+            chip.style.transition = 'all 0.2s ease';
+            chip.title = `Klikk for å ${isSelected ? 'fjerne' : 'velge'} ${party.name}`;
 
-        selectedArray
-            .map(name => parties.find(party => party.name === name))
-            .filter(Boolean)
-            .forEach(party => {
-                const chip = document.createElement('span');
-                chip.className = 'party-chip';
-                chip.style.borderColor = party.color;
-                chip.style.backgroundColor = `${party.color}22`;
+            const initials = document.createElement('span');
+            initials.className = 'party-initials';
+            initials.style.height = '22px';
+            initials.style.width = '22px';
+            initials.style.fontSize = '0.65rem';
+            initials.style.marginBottom = '0';
+            initials.textContent = party.short;
+            initials.style.backgroundColor = isSelected ? party.color : '#999';
 
-                const initials = document.createElement('span');
-                initials.className = 'party-initials';
-                initials.style.height = '22px';
-                initials.style.width = '22px';
-                initials.style.fontSize = '0.65rem';
-                initials.style.marginBottom = '0';
-                initials.textContent = party.short;
-                initials.style.backgroundColor = party.color;
+            const logoPath = getLogoPath(party.name);
+            if (logoPath) {
+                const logo = document.createElement('img');
+                logo.className = 'party-logo-small';
+                logo.src = logoPath;
+                logo.alt = party.name;
+                logo.style.opacity = isSelected ? '1' : '0.5';
+                attachLogoFallback(logo, initials);
+                chip.appendChild(logo);
+            }
 
-                const logoPath = getLogoPath(party.name);
-                if (logoPath) {
-                    const logo = document.createElement('img');
-                    logo.className = 'party-logo-small';
-                    logo.src = logoPath;
-                    logo.alt = party.name;
-                    attachLogoFallback(logo, initials);
-                    chip.appendChild(logo);
-                }
+            const label = document.createElement('span');
+            label.textContent = `${party.name} (${party.seats})`;
+            label.style.color = isSelected ? '#333' : '#999';
 
-                const label = document.createElement('span');
-                label.textContent = `${party.name} (${party.seats})`;
-
-                chip.appendChild(initials);
-                chip.appendChild(label);
-                selectedPartyTags.appendChild(chip);
-            });
+            chip.appendChild(initials);
+            chip.appendChild(label);
+            
+            chip.addEventListener('click', () => toggleParty(
+                document.querySelector(`[data-name="${party.name}"]`) || chip,
+                party.name
+            ));
+            
+            selectedPartyTags.appendChild(chip);
+        });
     }
 
     function updateActionButtons() {
