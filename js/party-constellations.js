@@ -5,11 +5,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const majorityThresholdEl = document.getElementById('majorityThreshold');
     const selectAllBtn = document.getElementById('selectAllBtn');
     const clearAllBtn = document.getElementById('clearAllBtn');
+    const constellationsSubtitle = document.getElementById('constellationsSubtitle');
 
     const selectedParties = new Set();
     let parties = [];
     let totalSeats = 0;
     let majorityThreshold = 0;
+    let currentCouncil = null;
+
+    function getCouncilIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('council') || 'oslo_council';
+    }
 
     function getShortName(name) {
         return window.partyConfig.getAbbr(name);
@@ -40,11 +47,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchData() {
         try {
-            const data = await window.csvParser.fetchAndParse('data/oslo_council_member.csv');
+            const councilId = getCouncilIdFromUrl();
+            currentCouncil = window.councilConfig.getCouncil(councilId);
+
+            if (!currentCouncil) {
+                resultsOutput.innerHTML = '<p class="placeholder-text">Råd ikke funnet.</p>';
+                return;
+            }
+
+            if (constellationsSubtitle) {
+                constellationsSubtitle.textContent = `Se alle flertallskombinasjoner i ${currentCouncil.display}`;
+            }
+
+            const data = await window.csvParser.fetchAndParse(currentCouncil.dataPath);
 
             parties = data.map(entry => ({
                 name: entry.party,
-                seats: Number(entry.members) || 0,
+                seats: Number(entry.members || entry.seats) || 0,
                 short: getShortName(entry.party),
                 color: getColor(entry.party)
             })).sort((a, b) => b.seats - a.seats);
@@ -58,8 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
             createPartyCards();
             updateActionButtons();
         } catch (error) {
-            console.error('Klarte ikke å laste inn data:', error);
-            resultsOutput.innerHTML = '<p class="placeholder-text">Kunne ikke laste inn data for bystyret.</p>';
+            console.error('Failed to load data:', error);
+            resultsOutput.innerHTML = '<p class="placeholder-text">Klarte ikke å laste rådsdata.</p>';
         }
     }
 

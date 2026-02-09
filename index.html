@@ -4,17 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flertallskalkulator for Oslo bystyre</title>
-    <!-- Link til den sentrale CSS-filen -->
+    <title>Flertallskalkulator</title>
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Andre CSS-linker (om nødvendig) kan legges her -->
-
-    <!-- MERK: Inline <style>-blokken for menyen er fjernet herfra -->
-
 </head>
 
 <body>
-    <!-- START: HTML-struktur for Hamburgermeny (Skal være lik på alle sider) -->
     <div class="burger-menu" id="burgerMenu">
         <div class="burger-bar"></div>
         <div class="burger-bar"></div>
@@ -27,117 +21,114 @@
             <button class="close-button" id="closeMenu">×</button>
         </div>
         <div class="menu-items" id="mobileMenuItems">
-            <!-- Lenker fylles dynamisk av navigation.js -->
         </div>
     </div>
 
     <div class="menu-overlay" id="menuOverlay"></div>
-    <!-- SLUTT: HTML-struktur for Hamburgermeny -->
 
     <div class="container">
         <header>
             <div class="logo-container">
-                <a href="index.html" class="logo-text">Oslo bystyre</a>
+                <a href="index.html" class="logo-text">Flertallskalkulator</a>
             </div>
             <div class="header-text">
-                <h1>Flertallskalkulator for Oslo bystyre</h1>
-                <div class="header-subtitle">Se om en partikonstellasjon gir flertall</div>
-            </div>
-            <div class="oslo-kommune-logo">
-                <img src="images/oslo_kommune.png" alt="Oslo kommune">
+                <h1>Flertallskalkulator</h1>
+                <div class="header-subtitle">Analyser flertallskonstellasjoner i norske råd og storting</div>
             </div>
             <div class="nav-links">
-                <!-- Desktop-lenker fylles dynamisk av navigation.js -->
             </div>
         </header>
 
         <div class="introduction">
-            <h2>Flertall i Oslo bystyre</h2>
-            <p>Velg partier for å se om konstellasjonen gir flertall. Dataene bygger på antall representanter i
-                bystyret.</p>
-            <p class="info-text">Støtte for bydelsnivå er planlagt senere.</p>
+            <h2>Velkommen</h2>
+            <p>Velg ett råd eller storting for å analysere mulige flertallskonstellasjoner.</p>
         </div>
 
-        <div class="two-column">
-            <div class="column">
-                <div class="party-section">
-                    <h2 class="section-title">Velg partier</h2>
-                    <p class="info-text">Totalt antall seter: <strong id="totalSeats">–</strong>. Flertall: <strong
-                            id="majorityThreshold">–</strong>.</p>
-
-                    <div class="party-grid" id="partyGrid">
-                        <!-- Party cards legges til av oslo-council.js -->
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn-primary" id="selectAllBtn">Velg alle</button>
-                        <button class="btn-secondary" id="clearAllBtn">Fjern alle</button>
-                    </div>
+        <div class="home-menu">
+            <div class="menu-section">
+                <h3>Storting og bystyre</h3>
+                <div class="menu-grid">
+                    <a href="council.html?council=stortinget" class="menu-card">
+                        <div class="menu-card-title">Stortinget</div>
+                    </a>
+                    <a href="council.html?council=oslo_council" class="menu-card">
+                        <div class="menu-card-title">Oslo Bystyre</div>
+                    </a>
                 </div>
             </div>
 
-            <div class="column">
-                <div class="result-container">
-                    <h2 class="result-header">Resultat</h2>
-
-                    <div class="progress-container">
-                        <div class="progress-bar" id="progressBar"></div>
-                        <div class="progress-labels">
-                            <span id="votesFor">0</span>
-                            <span id="votesAgainst">0</span>
-                        </div>
-                    </div>
-
-                    <div class="result-details">
-                        <div class="result-box required-votes">
-                            <div class="result-value" id="requiredVotes">–</div>
-                            <div class="result-label">Seter nødvendig for flertall</div>
-                        </div>
-
-                        <div class="result-box votes-for">
-                            <div class="result-value" id="totalVotesFor">0</div>
-                            <div class="result-label">Seter for</div>
-                        </div>
-
-                        <div class="result-box votes-against">
-                            <div class="result-value" id="totalVotesAgainst">0</div>
-                            <div class="result-label">Seter mot</div>
-                        </div>
-                    </div>
-
-                    <div class="result-status no-majority" id="majorityStatus">
-                        Velg partier for å se om det blir flertall
-                    </div>
-
-                    <div class="selected-parties">
-                        <h3 class="selected-parties-title">Valgte partier</h3>
-                        <div id="selectedPartyTags"></div>
-                    </div>
+            <div class="menu-section">
+                <h3>Bydelsutvalg i Oslo</h3>
+                <div class="menu-grid">
+                    <a href="council.html?council=alna" class="menu-card">
+                        <div class="menu-card-title">Alna</div>
+                    </a>
+                    <a href="council.html?council=bjerke" class="menu-card">
+                        <div class="menu-card-title">Bjerke</div>
+                    </a>
+                    <a href="council.html?council=frogner" class="menu-card">
+                        <div class="menu-card-title">Frogner</div>
+                    </a>
+                    <a href="council.html?council=gamle_oslo" class="menu-card">
+                        <div class="menu-card-title">Gamle Oslo</div>
+                    </a>
+                    <a href="council.html?council=grorud" class="menu-card">
+                        <div class="menu-card-title">Grorud</div>
+                    </a>
+                    <a href="council.html?council=grunerlokka" class="menu-card">
+                        <div class="menu-card-title">Grünerløkka</div>
+                    </a>
+                    <a href="council.html?council=nordre_aker" class="menu-card">
+                        <div class="menu-card-title">Nordre Aker</div>
+                    </a>
+                    <a href="council.html?council=nordstrand" class="menu-card">
+                        <div class="menu-card-title">Nordstrand</div>
+                    </a>
+                    <a href="council.html?council=sagene" class="menu-card">
+                        <div class="menu-card-title">Sagene</div>
+                    </a>
+                    <a href="council.html?council=st_hanshaugen" class="menu-card">
+                        <div class="menu-card-title">St. Hanshaugen</div>
+                    </a>
+                    <a href="council.html?council=stovner" class="menu-card">
+                        <div class="menu-card-title">Stovner</div>
+                    </a>
+                    <a href="council.html?council=sondre_nordstrand" class="menu-card">
+                        <div class="menu-card-title">Søndre Nordstrand</div>
+                    </a>
+                    <a href="council.html?council=ullern" class="menu-card">
+                        <div class="menu-card-title">Ullern</div>
+                    </a>
+                    <a href="council.html?council=vestre_aker" class="menu-card">
+                        <div class="menu-card-title">Vestre Aker</div>
+                    </a>
+                    <a href="council.html?council=ostensjo" class="menu-card">
+                        <div class="menu-card-title">Østensjø</div>
+                    </a>
                 </div>
+            </div>
 
-                <div class="result-container">
-                    <h2 class="result-header">Konstellasjoner</h2>
-                    <p class="info-text">Se alle flertallskombinasjoner av valgte partier i <a
-                            href="party-constellations.html" class="accent-link">konstellasjonsoversikten</a>.</p>
+            <div class="menu-section">
+                <h3>Verktøy</h3>
+                <div class="menu-grid">
+                    <a href="party-constellations.html" class="menu-card">
+                        <div class="menu-card-title">Konstellasjoner</div>
+                        <div class="menu-card-desc">Se alle flertallskombinasjoner</div>
+                    </a>
                 </div>
             </div>
         </div>
 
         <footer>
-            Data basert på representanter i Oslo bystyre. Til bruk for informasjonsformål.
+            Data basert på representanter i råd og storting. Til bruk for informasjonsformål.
         </footer>
     </div>
 
-    <!-- MERK: Inline <script>-blokken for menyen er fjernet herfra -->
-
-    <!-- Scripts lastes til slutt, i riktig rekkefølge -->
     <script src="js/partyConfig.js"></script>
     <script src="js/csvParser.js"></script>
     <script src="js/councilConfig.js"></script>
     <script src="js/navigationConfig.js"></script>
     <script src="js/navigation.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="js/oslo-council.js"></script>
 
 </body>
 
