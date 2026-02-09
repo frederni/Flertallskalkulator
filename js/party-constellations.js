@@ -1,250 +1,239 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Globale variabler for å holde på dataene
-    let parties = [];
-    let issues = [];
-    let selectedParties = new Set(); // Bruker Set for å unngå duplikater
-
-    // Henter elementer fra HTML-siden
     const partySelector = document.getElementById('partySelector');
     const resultsOutput = document.getElementById('resultsOutput');
-    const agreementRadios = document.querySelectorAll('input[name="agreement"]');
+    const totalSeatsEl = document.getElementById('totalSeats');
+    const majorityThresholdEl = document.getElementById('majorityThreshold');
     const selectAllBtn = document.getElementById('selectAllBtn');
     const clearAllBtn = document.getElementById('clearAllBtn');
 
-    // Funksjon for å hete data fra JSON-filer
+    const selectedParties = new Set();
+    let parties = [];
+    let totalSeats = 0;
+    let majorityThreshold = 0;
+
+    function getShortName(name) {
+        return window.partyConfig.getAbbr(name);
+    }
+
+    function getColor(name) {
+        return window.partyConfig.getColor(name);
+    }
+
+    function getLogoPath(name) {
+        return window.partyConfig.getLogoPath(name);
+    }
+
+    function attachLogoFallback(logo, initials) {
+        if (!logo) return;
+        logo.addEventListener('load', () => {
+            initials.style.display = 'none';
+        });
+        logo.addEventListener('error', () => {
+            logo.style.display = 'none';
+            initials.style.display = 'inline-flex';
+        });
+    }
+
+    function parseCsv(text) {
+        return window.csvParser.parse(text);
+    }
+
     async function fetchData() {
         try {
-            const partiesResponse = await fetch('data/parties.json');
-            parties = await partiesResponse.json();
+            const data = await window.csvParser.fetchAndParse('data/oslo_council_member.csv');
 
-            const issuesResponse = await fetch('data/issues.json');
-            issues = await issuesResponse.json();
+            parties = data.map(entry => ({
+                name: entry.party,
+                seats: Number(entry.members) || 0,
+                short: getShortName(entry.party),
+                color: getColor(entry.party)
+            })).sort((a, b) => b.seats - a.seats);
 
-            // Sorterer partiene basert på rekkefølgen definert i JSON
-            parties.sort((a, b) => a.position - b.position);
-            
-            // Kaller den oppdaterte funksjonen for å lage partikort
+            totalSeats = parties.reduce((sum, party) => sum + party.seats, 0);
+            majorityThreshold = Math.floor(totalSeats / 2) + 1;
+
+            totalSeatsEl.textContent = totalSeats;
+            majorityThresholdEl.textContent = majorityThreshold;
+
             createPartyCards();
+            updateActionButtons();
         } catch (error) {
             console.error('Klarte ikke å laste inn data:', error);
-            resultsOutput.innerHTML = '<p>En feil oppstod under lasting av data.</p>';
+            resultsOutput.innerHTML = '<p class="placeholder-text">Kunne ikke laste inn data for bystyret.</p>';
         }
     }
 
-    // Funksjon for å lage partikortene
     function createPartyCards() {
+        partySelector.innerHTML = '';
         parties.forEach(party => {
             const card = document.createElement('div');
             card.className = 'party-card';
-            card.dataset.partyShorthand = party.shorthand;
-            card.title = party.name;
+            card.dataset.partyName = party.name;
+            card.dataset.seats = party.seats;
+            card.title = `${party.name} (${party.seats} seter)`;
 
-            const img = document.createElement('img');
-            img.src = `images/parties/${party.shorthand.toLowerCase()}.png`;
-            img.alt = party.name;
-            img.className = 'party-logo';
+            const initials = document.createElement('div');
+            initials.className = 'party-initials';
+            initials.textContent = party.short;
+            initials.style.backgroundColor = party.color;
+
+            const logoPath = getLogoPath(party.name);
+            if (logoPath) {
+                const logo = document.createElement('img');
+                logo.className = 'party-logo';
+                logo.src = logoPath;
+                logo.alt = party.name;
+                attachLogoFallback(logo, initials);
+                card.appendChild(logo);
+            }
 
             const name = document.createElement('span');
             name.className = 'party-name';
-            name.textContent = party.shorthand;
+            name.textContent = party.short;
 
-            card.appendChild(img);
+            const fullName = document.createElement('span');
+            fullName.className = 'party-fullname';
+            fullName.textContent = party.name;
+
+            card.appendChild(initials);
             card.appendChild(name);
+            card.appendChild(fullName);
             partySelector.appendChild(card);
 
             card.addEventListener('click', () => {
-                togglePartySelection(party.shorthand);
-                card.classList.toggle('selected');
+                togglePartySelection(party.name, card);
             });
         });
     }
 
-    // Funksjon for å håndtere valg/fjerning av et parti
-    function togglePartySelection(partyShorthand) {
-        if (selectedParties.has(partyShorthand)) {
-            selectedParties.delete(partyShorthand);
+    function togglePartySelection(partyName, card) {
+        if (selectedParties.has(partyName)) {
+            selectedParties.delete(partyName);
+            card.classList.remove('selected');
         } else {
-            selectedParties.add(partyShorthand);
+            selectedParties.add(partyName);
+            card.classList.add('selected');
         }
         updateResults();
     }
 
-    // Lytter til endringer
-    agreementRadios.forEach(radio => radio.addEventListener('change', updateResults));
-    
     selectAllBtn.addEventListener('click', () => {
+        selectedParties.clear();
         document.querySelectorAll('.party-card').forEach(card => {
-            selectedParties.add(card.dataset.partyShorthand);
+            selectedParties.add(card.dataset.partyName);
             card.classList.add('selected');
         });
         updateResults();
     });
 
     clearAllBtn.addEventListener('click', () => {
-        document.querySelectorAll('.party-card').forEach(card => {
-            card.classList.remove('selected');
-        });
         selectedParties.clear();
+        document.querySelectorAll('.party-card').forEach(card => card.classList.remove('selected'));
         updateResults();
     });
 
-    // Hovedfunksjonen som oppdaterer resultatvisningen
     function updateResults() {
-        const minAgreementLevel = parseInt(document.querySelector('input[name="agreement"]:checked').value);
         if (selectedParties.size < 2) {
-            resultsOutput.innerHTML = '<p class="placeholder-text">Velg minst to partier for å se hva de er enige om.</p>';
+            resultsOutput.innerHTML = '<p class="placeholder-text">Velg to eller flere partier for å se flertallskombinasjoner.</p>';
+            updateActionButtons();
             return;
         }
-        resultsOutput.innerHTML = '';
+
         const partyArray = Array.from(selectedParties);
         const combinations = getCombinations(partyArray);
-        let resultsFound = false;
-        combinations.forEach(combo => {
-            const agreedIssues = findAgreedIssues(combo, minAgreementLevel);
-            if (agreedIssues.length > 0) {
-                resultsFound = true;
-                displayCombinationResult(combo, agreedIssues);
-            }
-        });
-        if (!resultsFound) {
-            resultsOutput.innerHTML = '<p class="placeholder-text">Fant ingen saker som de valgte partiene er enige om med det gitte kriteriet.</p>';
+        const majorityCombos = combinations
+            .map(combo => {
+                const seatCount = combo.reduce((sum, name) => {
+                    const party = parties.find(p => p.name === name);
+                    return sum + (party?.seats || 0);
+                }, 0);
+                return { combo, seatCount };
+            })
+            .filter(item => item.seatCount >= majorityThreshold)
+            .sort((a, b) => b.seatCount - a.seatCount);
+
+        resultsOutput.innerHTML = '';
+
+        if (majorityCombos.length === 0) {
+            resultsOutput.innerHTML = '<p class="placeholder-text">Ingen av kombinasjonene gir flertall.</p>';
+            updateActionButtons();
+            return;
         }
-    }
 
-    // Funksjon for å finne saker en gruppe partier er enige om
-    function findAgreedIssues(partyCombo, minLevel) {
-        return issues.filter(issue => {
-            return partyCombo.every(partyShorthand => {
-                const stance = issue.partyStances[partyShorthand];
-                return stance && stance.level >= minLevel;
+        majorityCombos.forEach(item => {
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'constellation-result';
+
+            const header = document.createElement('div');
+            header.className = 'constellation-header';
+
+            item.combo.forEach(name => {
+                const party = parties.find(p => p.name === name);
+                if (!party) return;
+
+                const tag = document.createElement('div');
+                tag.className = 'party-tag';
+                tag.style.borderColor = party.color;
+                tag.style.backgroundColor = `${party.color}22`;
+
+                const initials = document.createElement('span');
+                initials.className = 'party-initials';
+                initials.style.height = '22px';
+                initials.style.width = '22px';
+                initials.style.fontSize = '0.65rem';
+                initials.style.marginBottom = '0';
+                initials.textContent = party.short;
+                initials.style.backgroundColor = party.color;
+
+                const logoPath = getLogoPath(party.name);
+                if (logoPath) {
+                    const logo = document.createElement('img');
+                    logo.className = 'party-logo-small';
+                    logo.src = logoPath;
+                    logo.alt = party.name;
+                    attachLogoFallback(logo, initials);
+                    tag.appendChild(logo);
+                }
+
+                const label = document.createElement('span');
+                label.textContent = party.name;
+
+                tag.appendChild(initials);
+                tag.appendChild(label);
+                header.appendChild(tag);
             });
+
+            const seatBadge = document.createElement('div');
+            seatBadge.className = 'constellation-seat-badge';
+            seatBadge.innerHTML = `<strong>${item.seatCount}</strong> seter`;
+            header.appendChild(seatBadge);
+
+            const majorityLabel = document.createElement('span');
+            majorityLabel.textContent = 'gir flertall';
+            header.appendChild(majorityLabel);
+
+            resultDiv.appendChild(header);
+            resultsOutput.appendChild(resultDiv);
         });
+
+        updateActionButtons();
     }
 
-    // Funksjon for å vise resultatet for én partikombinasjon (MODIFISERT)
-    function displayCombinationResult(combo, issues) {
-        const issuesByArea = issues.reduce((acc, issue) => {
-            if (!acc[issue.area]) {
-                acc[issue.area] = [];
-            }
-            acc[issue.area].push(issue);
-            return acc;
-        }, {});
-
-        const sortedAreas = Object.keys(issuesByArea).sort();
-        const resultDiv = document.createElement('div');
-        resultDiv.className = 'constellation-result';
-        const header = document.createElement('div');
-        header.className = 'constellation-header';
-
-        const seatCount = combo.reduce((total, shorthand) => {
-            const partyInfo = parties.find(p => p.shorthand === shorthand);
-            return partyInfo ? total + (partyInfo.seats || 0) : total;
-        }, 0);
-
-        // *** START PÅ ENDRING ***
-        combo.forEach(shorthand => {
-            const partyInfo = parties.find(p => p.shorthand === shorthand);
-            if (!partyInfo) return;
-
-            const tag = document.createElement('div');
-            tag.className = 'party-tag';
-
-            const logo = document.createElement('img');
-            logo.src = `images/parties/${partyInfo.shorthand.toLowerCase()}.png`;
-            logo.className = 'party-tag-logo';
-            logo.alt = partyInfo.name;
-
-            const name = document.createElement('span');
-            name.textContent = partyInfo.name;
-
-            tag.appendChild(logo);
-            tag.appendChild(name);
-
-            const color = partyInfo.color.startsWith('#') ? hexToRgba(partyInfo.color, 0.15) : 'rgba(200, 200, 200, 0.15)';
-            tag.style.backgroundColor = color;
-            tag.style.borderColor = partyInfo.color;
-
-            header.appendChild(tag);
-        });
-        // *** SLUTT PÅ ENDRING ***
-
-        const seatBadge = document.createElement('div');
-        seatBadge.className = 'constellation-seat-badge';
-        seatBadge.innerHTML = `<strong>${seatCount}</strong> representanter`;
-        header.appendChild(seatBadge);
-
-        const agreementText = document.createElement('span');
-        agreementText.textContent = ` er enige om ${issues.length} sak${issues.length > 1 ? 'er' : ''}:`;
-        header.appendChild(agreementText);
-        resultDiv.appendChild(header);
-
-        sortedAreas.forEach(area => {
-            const categoryGroup = document.createElement('div');
-            categoryGroup.className = 'issue-category-group';
-            const categoryHeader = document.createElement('div');
-            categoryHeader.className = 'issue-category-header';
-            categoryHeader.textContent = area;
-            categoryGroup.appendChild(categoryHeader);
-            const issueList = document.createElement('ul');
-            issueList.className = 'issue-list';
-            issuesByArea[area].sort((a, b) => a.name.localeCompare(b.name));
-            issuesByArea[area].forEach(issue => {
-                const listItem = document.createElement('li');
-                const issueNameSpan = document.createElement('span');
-                issueNameSpan.className = 'issue-name';
-                issueNameSpan.textContent = issue.name;
-                const controlsDiv = document.createElement('div');
-                controlsDiv.className = 'issue-controls';
-                const buttonsContainer = document.createElement('div');
-                buttonsContainer.className = 'issue-party-buttons-container';
-                combo.forEach(shorthand => {
-                    const partyInfo = parties.find(p => p.shorthand === shorthand);
-                    const quote = issue.partyStances[shorthand]?.quote || 'Sitat ikke tilgjengelig.';
-                    if (!partyInfo) return;
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'issue-party-button-wrapper';
-                    wrapper.tabIndex = 0;
-                    const button = document.createElement('span');
-                    button.className = 'issue-party-button';
-                    button.style.backgroundColor = partyInfo.color;
-                    button.textContent = shorthand;
-                    const tooltip = document.createElement('div');
-                    tooltip.className = 'issue-quote-tooltip';
-                    tooltip.textContent = quote;
-                    wrapper.appendChild(button);
-                    wrapper.appendChild(tooltip);
-                    buttonsContainer.appendChild(wrapper);
-                });
-                controlsDiv.appendChild(buttonsContainer);
-                listItem.appendChild(issueNameSpan);
-                listItem.appendChild(controlsDiv);
-                issueList.appendChild(listItem);
-            });
-            categoryGroup.appendChild(issueList);
-            resultDiv.appendChild(categoryGroup);
-        });
-        
-        resultsOutput.appendChild(resultDiv);
+    function updateActionButtons() {
+        if (!selectAllBtn || !clearAllBtn) return;
+        const totalCount = parties.length;
+        const selectedCount = selectedParties.size;
+        selectAllBtn.style.backgroundColor = (totalCount > 0 && selectedCount === totalCount) ? '#253325' : '#539760';
+        clearAllBtn.style.backgroundColor = (selectedCount === 0) ? '#253325' : '#539760';
     }
 
-    // Hjelpefunksjon for å konvertere HEX til RGBA
-    function hexToRgba(hex, alpha) {
-        const r = parseInt(hex.slice(1, 3), 16);
-        const g = parseInt(hex.slice(3, 5), 16);
-        const b = parseInt(hex.slice(5, 7), 16);
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-
-    // Funksjon for å generere alle mulige kombinasjoner
     function getCombinations(arr) {
         const result = [];
         const n = arr.length;
-        for (let size = n; size >= 2; size--) {
-            const combosOfSize = [];
+        for (let size = 2; size <= n; size++) {
             function findCombos(start, currentCombo) {
                 if (currentCombo.length === size) {
-                    combosOfSize.push([...currentCombo]);
+                    result.push([...currentCombo]);
                     return;
                 }
                 for (let i = start; i < n; i++) {
@@ -254,11 +243,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             findCombos(0, []);
-            result.push(...combosOfSize);
         }
         return result;
     }
 
-    // Starter datainnhentingen
     fetchData();
 });

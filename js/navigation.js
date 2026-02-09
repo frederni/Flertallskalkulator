@@ -1,7 +1,7 @@
-// js/navigation.js - Sentralisert logikk for desktop og mobil navigasjon (OPPDATERT for kategorier)
+// js/navigation.js - Centralized logic for desktop and mobile navigation
 
-document.addEventListener('DOMContentLoaded', function() {
-    console.log("Navigation JS (Categorized): DOM loaded.");
+document.addEventListener('DOMContentLoaded', function () {
+    console.log("Navigation JS: DOM loaded.");
 
     if (typeof window.navigationConfig === 'undefined' || !window.navigationConfig.linkCategories) {
         console.error("Navigation JS: navigationConfig not found or is invalid (missing linkCategories).");
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 /**
- * Fyller navigasjonsområdet for desktop-visning med kategoriserte dropdowns.
+ * Populates the navigation area for desktop view with categorized dropdowns.
  */
 function populateDesktopNav() {
     const desktopNavContainer = document.querySelector('.nav-links');
@@ -32,8 +32,6 @@ function populateDesktopNav() {
         const categoryTitleSpan = document.createElement('span');
         categoryTitleSpan.className = 'nav-category-title';
         categoryTitleSpan.textContent = category.categoryTitle;
-        // Valgfritt: Legg til en pil eller indikator for dropdown
-        // categoryTitleSpan.innerHTML += ' &#9662;'; // Nedoverpil
 
         categoryDropdownDiv.appendChild(categoryTitleSpan);
 
@@ -47,13 +45,13 @@ function populateDesktopNav() {
             navLink.textContent = link.title;
             if (link.href === currentPage) {
                 navLink.classList.add('active');
-                isCategoryActive = true; // Merk kategorien som aktiv hvis en lenke i den er aktiv
+                isCategoryActive = true;
             }
             dropdownContentDiv.appendChild(navLink);
         });
 
         if (isCategoryActive) {
-            categoryTitleSpan.classList.add('active-category'); // For å style aktiv kategori annerledes
+            categoryTitleSpan.classList.add('active-category');
         }
 
         categoryDropdownDiv.appendChild(dropdownContentDiv);
@@ -64,7 +62,7 @@ function populateDesktopNav() {
 
 
 /**
- * Fyller innholdet i mobilmenyen med kategorier.
+ * Populates the content of the mobile menu with categories.
  */
 function populateMobileMenu() {
     const mobileMenuItemsContainer = document.getElementById('mobileMenuItems');
@@ -76,7 +74,7 @@ function populateMobileMenu() {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
     window.navigationConfig.linkCategories.forEach(category => {
-        const categoryHeader = document.createElement('h4'); // Eller h3, div med klasse etc.
+        const categoryHeader = document.createElement('h4');
         categoryHeader.className = 'mobile-menu-category-title';
         categoryHeader.textContent = category.categoryTitle;
         mobileMenuItemsContainer.appendChild(categoryHeader);
@@ -95,8 +93,7 @@ function populateMobileMenu() {
 }
 
 /**
- * Setter opp hendelseslyttere for å åpne og lukke mobilmenyen.
- * (Denne funksjonen er uendret)
+ * Sets up event listeners for opening and closing the mobile menu.
  */
 function setupMenuEvents() {
     const burgerMenuButton = document.getElementById('burgerMenu');
