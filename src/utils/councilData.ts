@@ -22,7 +22,7 @@ function mapCsvToParties(data: CsvRow[]): Party[] {
     return data
         .map((entry) => ({
             name: entry.party,
-            seats: Number(entry.members || entry.seats) || 0,
+            seats: Number(entry.seats) || 0,
             short: getAbbr(entry.party),
             color: getColor(entry.party),
         }))
