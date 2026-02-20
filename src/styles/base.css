@@ -187,6 +187,32 @@ footer {
     font-size: 0.9rem;
     color: #777;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.footer-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.footer-icon {
+    font-size: 16px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.footer-line:hover .footer-icon {
+    opacity: 1;
+}
+
+.footer-muted {
+    font-size: 0.8rem;
+    color: #aaa;
 }
 
 footer a {

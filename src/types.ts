@@ -40,8 +40,7 @@ export interface NavCategory {
 /** A parsed CSV row for council data */
 export interface CsvRow {
     party: string;
-    seats?: string;
-    members?: string;
+    seats: string;
     [key: string]: string | undefined;
 }
 
