@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flertallskalkulator</title>
-    <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
@@ -102,7 +101,7 @@
 
                 <div class="result-container">
                     <h2 class="result-header">Konstellasjoner</h2>
-                    <p class="info-text">Se alle flertallskombinasjoner av valgte partier i <a
+                    <p class="info-text">Se alle flertallskombinasjoner av valgte partier i <a id="constellationsLink"
                             href="party-constellations.html" class="accent-link">konstellasjonsoversikten</a>.</p>
                 </div>
             </div>
@@ -110,17 +109,12 @@
 
         <footer>
             Data basert på representanter i råd og storting. Til bruk for informasjonsformål.<br>
-            Basert på en fork av <a href="https://github.com/Thomaxelsen/Flertallskalkulator" target="_blank">Thomaxelsen's Flertallskalkulator</a>
+            Basert på en fork av <a href="https://github.com/Thomaxelsen/Flertallskalkulator"
+                target="_blank">Thomaxelsen's Flertallskalkulator</a>
         </footer>
     </div>
 
-    <script src="js/partyConfig.js"></script>
-    <script src="js/csvParser.js"></script>
-    <script src="js/councilConfig.js"></script>
-    <script src="js/navigationConfig.js"></script>
-    <script src="js/navigation.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="js/council.js"></script>
+    <script type="module" src="/src/pages/council.ts"></script>
 
 </body>
 
