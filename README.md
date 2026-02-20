@@ -1,27 +1,24 @@
 # Flertallskalkulator
 
-Nettbasert flertallskalkulator for å analysere politiske konstellasjoner i norske folkevalgte organer.
-
-## Oversikt
+> -- Nettbasert flertallskalkulator for å analysere politiske konstellasjoner i norske folkevalgte organer.
 
 Flertallskalkulator lar brukere velge politiske partier og se om deres samlede representasjon overskrider flertallskravet i ulike norske folkevalgte organer: Stortinget, Oslo bystyre og 15 bydelsutvalg i Oslo.
 
 ## Funksjoner
 
-### Flertallskalkulator
+### Interaktiv flertallskalkulator
 
-- Velg partier ved å klikke på partikort
-- Se sanntidsberegning av seter for/mot og flertallskrav
-- Visuell fremdriftslinje som viser andel seter
+- Velg partier ved å klikke på *cards* for hvert parti
+- Løpende oversikt over antall for/mot og antall mandater som kreves for flertall
 - Konfettifeiring når flertall oppnås
-- «Velg alle» / «Fjern alle» for rask manipulering
+- "Velg alle" / "Fjern alle"-funksjoner
 
 ### Konstellasjonsverktøy
 
 - Generer alle mulige koalisjoner av valgte partier
 - Viser kun kombinasjoner som gir flertall
 - Sortert etter antall seter (synkende)
-- Tilgjengelig for alle råd via URL-parameter `?council={id}`
+- Tilgjengelig for alle organer via URL-parameter `?council={id}`
 
 ### Navigasjon
 
@@ -33,36 +30,36 @@ Flertallskalkulator lar brukere velge politiske partier og se om deres samlede r
 
 ### Stack
 
-- **Vite** — Byggeverktøy med HMR (Hot Module Replacement)
-- **TypeScript** — Typesikkerhet og ES-moduler
-- **HTML5 / CSS3** — Semantisk markup og responsive design tokens
-- **canvas-confetti** — Festlig konfettianimasjon
+- **Vite**: build tool med HMR (Hot Module Replacement)
+- **TypeScript**: Typesikkerhet og ES-moduler
+- **HTML5 / CSS3**: Semantisk markup og responsive design tokens
+- **canvas-confetti**: Det viktigste 🎊
 
 ### Prosjektstruktur
 
 ```text
-├── index.html                    # Landingsside med meny
+├── index.html                    # Landingsside
 ├── council.html                  # Flertallskalkulator (parameterisert via ?council=)
 ├── party-constellations.html     # Konstellasjonsverktøy
 ├── src/
 │   ├── types.ts                  # Delte TypeScript-typer
 │   ├── config/
-│   │   ├── parties.ts            # Partimetadata (navn, forkortelser, farger, logoer)
-│   │   ├── councils.ts           # Rådskonfigurasjon (17 råd)
+│   │   ├── parties.ts            # Parti-metadata (navn, forkortelser, farger, logoer)
+│   │   ├── councils.ts           # Rådskonfigurasjon (Storting, bystyre, BU)
 │   │   └── navigation.ts         # Navigasjonsstruktur
 │   ├── utils/
 │   │   ├── csvParser.ts          # CSV-parsing og -henting
 │   │   ├── councilData.ts        # Datahenting og -prosessering
-│   │   └── combinations.ts       # Kombinatorisk algoritme
+│   │   └── combinations.ts       # Beregninger
 │   ├── components/
-│   │   ├── partyCard.ts          # Partikort, -chips og -tags
+│   │   ├── partyCard.ts          # Parti-cards
 │   │   ├── actionButtons.ts      # Velg alle / Fjern alle-knapper
 │   │   ├── navigation.ts         # Menyrendering og -interaktivitet
-│   │   └── confetti.ts           # Konfettifeiring
+│   │   └── confetti.ts           # 🎉
 │   ├── pages/
 │   │   ├── index.ts              # Landingsside
-│   │   ├── council.ts            # Flertallskalkulator-logikk
-│   │   └── constellations.ts     # Konstellasjonsverktøy-logikk
+│   │   ├── council.ts            # Flertallskalkulator
+│   │   └── constellations.ts     # Konstellasjonsverktøy
 │   └── styles/
 │       ├── tokens.css            # Design tokens (farger, spacing)
 │       ├── base.css              # Globale stiler og partikort
@@ -71,7 +68,7 @@ Flertallskalkulator lar brukere velge politiske partier og se om deres samlede r
 │       ├── constellations.css    # Konstellasjonsstiler
 │       └── home.css              # Landingssidestiler
 ├── public/
-│   ├── data/*.csv                # Rådsdata (parti, seter)
+│   ├── data/*.csv                # Antall mandater per parti og organ
 │   └── images/parties/*.png      # Partilogoer
 ├── vite.config.ts
 ├── tsconfig.json
@@ -83,11 +80,20 @@ Flertallskalkulator lar brukere velge politiske partier og se om deres samlede r
 ### Kom i gang
 
 ```bash
-npm install        # Installer avhengigheter
-npm run dev        # Start utviklingsserver med HMR
-npm run build      # Bygg for produksjon
-npm run preview    # Forhåndsvis produksjonsbygg
-npm run typecheck  # Kjør TypeScript-typekontroll
+# Install dependencies
+npm install
+
+# Start the development server with HMR
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview the production build
+npm run preview
+
+# Run TypeScript type checking
+npm run typecheck
 ```
 
 ### Legge til et nytt råd
@@ -98,24 +104,13 @@ npm run typecheck  # Kjør TypeScript-typekontroll
 
 ### Dataformat
 
-CSV-filer bruker to mulige kolonneformat:
+Alle CSV-filer bruker samme format: `party,seats` (partinavn og antall mandater).
 
-- **Stortinget og bydelsutvalg**: `party,seats`
-- **Oslo bystyre**: `party,members`
-
-Parseren håndterer begge format automatisk.
+**Merk:** Antall mandater per parti er manuelt hentet fra valgresultatene i hhv. 2023 for lokalvalget og 2025 for Stortingsvalget. Er noen tall feil? ***Ta gjerne kontakt, eller opprett et issue / en PR.***
 
 ## Deployment
 
-Prosjektet deployes automatisk til GitHub Pages via GitHub Actions ved push til `main`-grenen. Se `.github/workflows/deploy.yml`.
-
-## Grafisk profil
-
-Nettstedet følger SVs grafiske profil med en 6-fargepalett:
-
-- Mørk rød `#440C1A`, Rød `#EB4040` (rødt univers)
-- Mørk grønn `#253325`, Grønn `#539760` (grønt univers)
-- Krem `#F2EBDD`, Lys grå `#EFEFEF` (bakgrunner)
+Prosjektet deployes automatisk til GitHub Pages via GitHub Actions ved push til `main`-branch. Se `.github/workflows/deploy.yml`.
 
 ## Lisens
 
