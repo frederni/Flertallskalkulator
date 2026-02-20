@@ -1,167 +1,122 @@
 # Flertallskalkulator
 
-A web-based majority calculator for analyzing political constellation combinations in Norwegian councils and parliament.
+Nettbasert flertallskalkulator for å analysere politiske konstellasjoner i norske folkevalgte organer.
 
-## Overview
+## Oversikt
 
-Flertallskalkulator is a single-page application that allows users to select political parties and determine if their combined representation exceeds the majority threshold in various Norwegian legislative bodies.
+Flertallskalkulator lar brukere velge politiske partier og se om deres samlede representasjon overskrider flertallskravet i ulike norske folkevalgte organer: Stortinget, Oslo bystyre og 15 bydelsutvalg i Oslo.
 
-## Architecture
+## Funksjoner
 
-### Frontend Stack
+### Flertallskalkulator
 
-- **HTML5** - Semantic markup for accessibility
-- **CSS3** - Responsive design with CSS variables for theming
-- **Vanilla JavaScript** - No frameworks
+- Velg partier ved å klikke på partikort
+- Se sanntidsberegning av seter for/mot og flertallskrav
+- Visuell fremdriftslinje som viser andel seter
+- Konfettifeiring når flertall oppnås
+- «Velg alle» / «Fjern alle» for rask manipulering
 
-### Key Features
+### Konstellasjonsverktøy
 
-- **URL Parameter Support** - Council selection via query parameters: `?council={councilId}`
-- **Dynamic Content Loading** - Loads council configuration and data on-demand
-- **Real-time Calculation** - Instant majority threshold updates
-- **Responsive Design** - Works on desktop, tablet, and mobile devices
+- Generer alle mulige koalisjoner av valgte partier
+- Viser kun kombinasjoner som gir flertall
+- Sortert etter antall seter (synkende)
+- Tilgjengelig for alle råd via URL-parameter `?council={id}`
 
-## Project Structure
+### Navigasjon
+
+- Kategoribasert meny: Storting og bystyre, Bydelsutvalg, Verktøy
+- Responsivt: hamburgermeny på mobil, dropdown på desktop
+- Alle rådslenker bruker URL-parametere
+
+## Teknisk arkitektur
+
+### Stack
+
+- **Vite** — Byggeverktøy med HMR (Hot Module Replacement)
+- **TypeScript** — Typesikkerhet og ES-moduler
+- **HTML5 / CSS3** — Semantisk markup og responsive design tokens
+- **canvas-confetti** — Festlig konfettianimasjon
+
+### Prosjektstruktur
 
 ```text
-├── index.html                 # Main landing page with council selection menu
-├── council.html              # Generic template for council analysis (uses URL params)
-├── party-constellations.html # Tool for finding all majority combinations
-├── js/
-│   ├── council.js           # Core logic for single council page
-│   ├── party-constellations.js # Combination analysis logic
-│   ├── councilConfig.js     # Council metadata (17 councils)
-│   ├── partyConfig.js       # Party colors, abbreviations, logos
-│   ├── navigationConfig.js  # Navigation structure (category-based)
-│   ├── navigation.js        # Menu rendering and interactivity
-│   └── csvParser.js         # CSV data parsing utility
-├── css/
-│   ├── styles.css          # Main stylesheet
-│   ├── party-constellations.css # Constellation-specific styles
-│   └── tokens.css          # Design tokens (colors, spacing)
-├── data/
-│   ├── stortinget.csv      # Parliament data
-│   ├── oslo_council_member.csv # City council data
-│   └── *.csv               # District council data (15 councils)
-└── images/
-    └── parties/            # Party logos
+├── index.html                    # Landingsside med meny
+├── council.html                  # Flertallskalkulator (parameterisert via ?council=)
+├── party-constellations.html     # Konstellasjonsverktøy
+├── src/
+│   ├── types.ts                  # Delte TypeScript-typer
+│   ├── config/
+│   │   ├── parties.ts            # Partimetadata (navn, forkortelser, farger, logoer)
+│   │   ├── councils.ts           # Rådskonfigurasjon (17 råd)
+│   │   └── navigation.ts         # Navigasjonsstruktur
+│   ├── utils/
+│   │   ├── csvParser.ts          # CSV-parsing og -henting
+│   │   ├── councilData.ts        # Datahenting og -prosessering
+│   │   └── combinations.ts       # Kombinatorisk algoritme
+│   ├── components/
+│   │   ├── partyCard.ts          # Partikort, -chips og -tags
+│   │   ├── actionButtons.ts      # Velg alle / Fjern alle-knapper
+│   │   ├── navigation.ts         # Menyrendering og -interaktivitet
+│   │   └── confetti.ts           # Konfettifeiring
+│   ├── pages/
+│   │   ├── index.ts              # Landingsside
+│   │   ├── council.ts            # Flertallskalkulator-logikk
+│   │   └── constellations.ts     # Konstellasjonsverktøy-logikk
+│   └── styles/
+│       ├── tokens.css            # Design tokens (farger, spacing)
+│       ├── base.css              # Globale stiler og partikort
+│       ├── navigation.css        # Navigasjonsstiler
+│       ├── council.css           # Kalkulatorsidestiler
+│       ├── constellations.css    # Konstellasjonsstiler
+│       └── home.css              # Landingssidestiler
+├── public/
+│   ├── data/*.csv                # Rådsdata (parti, seter)
+│   └── images/parties/*.png      # Partilogoer
+├── vite.config.ts
+├── tsconfig.json
+└── package.json
 ```
 
-## Data Format
+## Utvikling
 
-CSV files contain party representation data with two possible column formats:
-
-- **Stortinget & District Councils**: `party,seats`
-- **Oslo Council**: `party,members`
-
-The parser handles both formats automatically.
-
-## Usage
-
-### Running Locally
+### Kom i gang
 
 ```bash
-# Start a local HTTP server
-python3 -m http.server 8000
-
-# Open browser to http://localhost:8000
+npm install        # Installer avhengigheter
+npm run dev        # Start utviklingsserver med HMR
+npm run build      # Bygg for produksjon
+npm run preview    # Forhåndsvis produksjonsbygg
+npm run typecheck  # Kjør TypeScript-typekontroll
 ```
 
-### Adding a New Council
+### Legge til et nytt råd
 
-1. Add council configuration to `js/councilConfig.js`
-2. Create CSV file in `data/` directory with party and seat counts
-3. Add navigation links in `js/navigationConfig.js`
+1. Legg til rådskonfigurasjon i `src/config/councils.ts`
+2. Opprett CSV-fil i `public/data/` med kolonner `party,seats`
+3. Legg til navigasjonslenke i `src/config/navigation.ts`
 
-### Configuration Files
+### Dataformat
 
-**councilConfig.js**: Defines all councils
+CSV-filer bruker to mulige kolonneformat:
 
-```javascript
-{
-  id: 'council_id',           // URL parameter identifier
-  name: 'Display Name',       // For UI display
-  display: 'Short Name',      // Header text
-  dataPath: 'data/file.csv'   // CSV location
-}
-```
+- **Stortinget og bydelsutvalg**: `party,seats`
+- **Oslo bystyre**: `party,members`
 
-**partyConfig.js**: Party metadata
+Parseren håndterer begge format automatisk.
 
-```javascript
-{
-  fullName: 'Party Name',
-  abbr: 'PA',              // 2-letter abbreviation
-  color: '#FFFFFF',        // Hex color code
-  logo: 'filename.png'     // Logo filename (optional)
-}
-```
+## Deployment
 
-## Features
+Prosjektet deployes automatisk til GitHub Pages via GitHub Actions ved push til `main`-grenen. Se `.github/workflows/deploy.yml`.
 
-### Council Calculator
+## Grafisk profil
 
-- **Party Selection**: Click party cards or chips to toggle selection
-- **Visual Feedback**: Selected parties displayed in color; unselected in grey
-- **Real-time Results**: Automatic recalculation on any change
-- **Majority Indicator**: Visual progress bar showing seat count vs. threshold
-- **Action Buttons**: "Select All" / "Clear All" for quick manipulation
+Nettstedet følger SVs grafiske profil med en 6-fargepalett:
 
-### Constellation Tool
+- Mørk rød `#440C1A`, Rød `#EB4040` (rødt univers)
+- Mørk grønn `#253325`, Grønn `#539760` (grønt univers)
+- Krem `#F2EBDD`, Lys grå `#EFEFEF` (bakgrunner)
 
-- **Combination Analysis**: Generates all possible coalitions from selected parties
-- **Majority Filtering**: Only shows combinations that exceed threshold
-- **Sorted Results**: Combinations ordered by seat count (descending)
-- **URL Support**: Can specify council via `?council={councilId}`
+## Lisens
 
-### Navigation
-
-- **Category-based Menu**: Parliament, Main Councils, District Councils, Tools
-- **Responsive Navigation**: Hamburger menu for mobile, dropdown for desktop
-- **Dynamic Links**: All council links use URL parameters
-- **Active States**: Current page highlighted in navigation
-
-## Technical Notes
-
-### Browser Compatibility
-
-- Modern browsers (ES6+ support required)
-- No polyfills included
-- Uses CSS Grid and Flexbox for layout
-
-### Performance Considerations
-
-- CSV parsing done client-side
-- No backend required
-- Static file deployment possible
-- Minimal HTTP requests (one per council data load)
-
-### Accessibility
-
-- Semantic HTML structure
-- ARIA labels where appropriate
-- Keyboard navigation support
-- Color contrast compliance
-
-## Data Sources
-
-Seat/member counts based on official Norwegian municipal and parliamentary records. Data accuracy depends on CSV file updates.
-
-## Development
-
-### No Build Process
-
-Files are served directly; no transpilation or bundling required.
-
-### Adding Functionality
-
-1. Core logic in `js/council.js` or `js/party-constellations.js`
-2. Configuration in appropriate config file
-3. Styles in `css/styles.css`
-4. HTML templates in root directory
-
-### Debugging
-
-- Browser console logs configuration loading
-- Party card elements include `data-name` and `data-seats` attributes
-- Selected parties stored in Set object in JavaScript scope
+Basert på en fork av [Thomaxelsen's Flertallskalkulator](https://github.com/Thomaxelsen/Flertallskalkulator).
