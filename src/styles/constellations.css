@@ -1,0 +1,141 @@
+/* === Council Selector === */
+
+.council-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.5rem;
+    background-color: var(--panel-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.council-selector-container label {
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+
+.council-selector-container select {
+    flex: 1;
+    max-width: 320px;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #fff;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.council-selector-container select:hover {
+    border-color: var(--color-red);
+}
+
+.council-selector-container select:focus {
+    outline: none;
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 3px rgba(235, 64, 64, 0.15);
+}
+
+/* === Constellations Page Styles === */
+
+.main-content {
+    padding: 20px;
+    background-color: var(--color-bg-main);
+    border-radius: 8px;
+}
+
+.selection-container {
+    background-color: var(--panel-bg);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.selection-container h2 {
+    margin-top: 0;
+    color: var(--color-text);
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+/* On constellations page, selected uses green border */
+.selection-container .party-card.selected {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 15px rgba(37, 51, 37, 0.2);
+    background-color: #E6E6E6;
+}
+
+/* === Results === */
+.results-container {
+    background-color: var(--panel-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.placeholder-text {
+    color: #888;
+    font-style: italic;
+    text-align: center;
+    padding: 40px 0;
+}
+
+.constellation-result {
+    margin-bottom: 25px;
+}
+
+.constellation-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.constellation-seat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(83, 151, 96, 0.2), rgba(83, 151, 96, 0.08));
+    color: var(--primary-color);
+    font-size: 0.95rem;
+    border: 1px solid rgba(83, 151, 96, 0.35);
+}
+
+.constellation-seat-badge strong {
+    font-size: 1.05rem;
+}
+
+/* === Constellations Action Buttons === */
+.selection-container .action-buttons {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.selection-container .action-buttons button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#selectAllBtn {
+    background-color: var(--color-green);
+    color: white;
+}
+
+#clearAllBtn {
+    background-color: var(--color-green);
+    color: white;
+}

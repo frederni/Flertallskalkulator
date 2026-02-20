@@ -1,0 +1,399 @@
+/* === Base / Global Styles === */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--color-bg-main);
+    line-height: 1.6;
+    color: var(--color-text);
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+.container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* === Header === */
+header {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    background-color: var(--panel-bg);
+    border: 1px solid rgba(68, 12, 26, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: #fff;
+}
+
+.logo-text:hover {
+    color: var(--dark-red);
+    border-color: rgba(37, 51, 37, 0.25);
+}
+
+.logo-container:hover {
+    transform: scale(1.02);
+    transition: transform 0.3s ease;
+}
+
+.header-text {
+    flex-grow: 1;
+    text-align: center;
+    padding: 0 1rem;
+    flex-shrink: 1;
+}
+
+header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.header-subtitle {
+    color: var(--secondary-color);
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+}
+
+/* === Introduction / Description === */
+.description,
+.introduction {
+    margin-bottom: 2rem;
+    padding: 1.8rem;
+    background-color: var(--panel-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    border-left: 5px solid var(--color-red);
+    transition: box-shadow 0.3s ease;
+}
+
+.introduction {
+    text-align: center;
+}
+
+.introduction h2 {
+    color: var(--dark-green);
+    margin-bottom: 15px;
+    font-size: 1.8rem;
+}
+
+.introduction p {
+    color: #555;
+    max-width: 800px;
+    margin: 0 auto 1rem auto;
+    line-height: 1.6;
+}
+
+.description:hover,
+.introduction:hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.info-text {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    margin-top: 0.7rem;
+}
+
+.highlight {
+    color: var(--dark-red);
+    font-weight: 600;
+}
+
+/* === Buttons === */
+.action-buttons {
+    margin: 25px 0;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+button,
+.button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    font-size: 0.95rem;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary,
+.button.primary {
+    background: var(--color-green);
+    color: white;
+}
+
+.btn-secondary,
+.button.secondary {
+    background-color: var(--color-green);
+    color: white;
+    border: 1px solid rgba(37, 51, 37, 0.2);
+}
+
+.btn-primary:hover,
+.button.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+}
+
+.btn-secondary:hover,
+.button.secondary:hover {
+    background-color: #3f764a;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* === Footer === */
+footer {
+    margin-top: 40px;
+    border-top: 1px solid rgba(37, 51, 37, 0.15);
+    padding: 25px 0;
+    font-size: 0.9rem;
+    color: #777;
+    text-align: center;
+}
+
+footer a {
+    color: var(--dark-red);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* === Party Card (shared) === */
+.party-grid,
+.party-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 1rem;
+    margin-bottom: 25px;
+}
+
+.party-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0.5rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: var(--panel-bg);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    text-align: center;
+    user-select: none;
+}
+
+.party-initials {
+    height: 48px;
+    width: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.6rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    font-size: 0.95rem;
+}
+
+.party-fullname {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    margin-top: 4px;
+}
+
+.party-seats {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.party-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    border-color: #c0c0c0;
+}
+
+.party-card.selected {
+    border-color: var(--color-red);
+    box-shadow: 0 4px 15px rgba(235, 64, 64, 0.2);
+    background-color: #E6E6E6;
+}
+
+.party-logo {
+    height: 50px;
+    max-width: 100%;
+    object-fit: contain;
+    margin-bottom: 0.75rem;
+}
+
+.party-logo-small {
+    height: 22px;
+    width: 22px;
+    object-fit: contain;
+    margin-bottom: 0;
+}
+
+.party-name {
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--color-text);
+}
+
+/* === Party Chips (result tags) === */
+.party-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    margin: 6px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-color: rgba(37, 51, 37, 0.08);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.party-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* === Party Tag (for constellation results) === */
+.party-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9em;
+    border: 1.5px solid;
+    color: var(--color-text);
+}
+
+.accent-link {
+    color: var(--dark-red);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.accent-link:hover {
+    color: var(--dark-green);
+    text-decoration: underline;
+}
+
+/* === Section Title === */
+.section-title {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid var(--border-color);
+    position: relative;
+    text-align: center;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 2px;
+    background: var(--color-red);
+}
+
+/* === Responsive: Base === */
+@media (max-width: 1024px) {
+    .container {
+        padding: 1rem;
+    }
+
+    header {
+        flex-direction: column;
+        padding: 1rem;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .header-text {
+        text-align: center;
+        padding: 0;
+    }
+
+    header h1 {
+        font-size: 1.6rem;
+    }
+
+    header .header-subtitle {
+        font-size: 0.95rem;
+    }
+
+    .party-grid,
+    .party-selector {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 12px;
+    }
+
+    .party-card {
+        padding: 0.75rem 0.25rem;
+    }
+
+    .party-logo {
+        height: 40px;
+    }
+
+    .party-name {
+        font-size: 0.9rem;
+    }
+
+    :root {
+        --menu-width: 280px;
+    }
+}

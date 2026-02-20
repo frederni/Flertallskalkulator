@@ -1,0 +1,219 @@
+/* === Council Page Styles === */
+
+.party-section {
+    background-color: var(--panel-bg);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    margin-bottom: 30px;
+}
+
+/* === Two-Column Layout === */
+.two-column {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 30px;
+    align-items: flex-start;
+}
+
+.column {
+    flex: 1;
+    min-width: 320px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* === Result Container === */
+.result-container {
+    background-color: var(--panel-bg);
+    border: 1px solid rgba(68, 12, 26, 0.12);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    margin-bottom: 30px;
+}
+
+.result-header {
+    color: var(--primary-color);
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-align: center;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid rgba(68, 12, 26, 0.12);
+    position: relative;
+}
+
+.result-header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 2px;
+    background: var(--dark-red);
+}
+
+/* === Progress Bar === */
+.progress-container {
+    height: 30px;
+    background-color: rgba(83, 151, 96, 0.2);
+    border-radius: 15px;
+    margin: 25px 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--dark-red);
+    transition: width 0.4s ease, background 0.4s ease;
+    border-radius: 15px;
+}
+
+.progress-bar.majority {
+    background: var(--dark-green);
+}
+
+.progress-labels {
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 40px);
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-weight: bold;
+    font-size: 0.9rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+
+/* === Result Details === */
+.result-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.result-box {
+    flex: 1;
+    min-width: 180px;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #eee;
+}
+
+.result-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+.result-value {
+    font-size: 2.2rem;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.result-label {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.result-status {
+    padding: 15px 20px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-top: 20px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.required-votes {
+    background-color: rgba(83, 151, 96, 0.08);
+    color: var(--primary-color);
+    border: 1px solid rgba(83, 151, 96, 0.25);
+}
+
+.votes-for {
+    background-color: rgba(83, 151, 96, 0.12);
+    color: var(--primary-color);
+    border: 1px solid rgba(83, 151, 96, 0.3);
+}
+
+.votes-against {
+    background-color: rgba(235, 64, 64, 0.12);
+    color: var(--secondary-color);
+    border: 1px solid rgba(235, 64, 64, 0.3);
+}
+
+.has-majority {
+    background: var(--dark-green);
+    color: white;
+}
+
+.no-majority {
+    background: var(--dark-red);
+    color: white;
+}
+
+/* === Selected Parties === */
+.selected-parties {
+    margin-top: 25px;
+    background-color: var(--panel-bg);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.selected-parties-title {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    text-align: center;
+    font-weight: 600;
+}
+
+#selectedPartyTags {
+    text-align: center;
+    min-height: 30px;
+}
+
+/* === Council Responsive === */
+@media (max-width: 1024px) {
+    .two-column {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .column {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    .result-header {
+        font-size: 1.4rem;
+    }
+
+    .result-value {
+        font-size: 1.8rem;
+    }
+
+    .result-label {
+        font-size: 0.85rem;
+    }
+
+    .result-status {
+        font-size: 1.1rem;
+    }
+}

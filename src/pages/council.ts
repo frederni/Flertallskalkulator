@@ -1,0 +1,158 @@
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/navigation.css';
+import '../styles/council.css';
+import { initNavigation } from '../components/navigation';
+import { createPartyCard, createPartyChip } from '../components/partyCard';
+import { updateActionButtons } from '../components/actionButtons';
+import { celebrateWithConfetti } from '../components/confetti';
+import { fetchCouncilData } from '../utils/councilData';
+import type { Party } from '../types';
+
+document.addEventListener('DOMContentLoaded', () => {
+    initNavigation();
+
+    const partyGrid = document.getElementById('partyGrid')!;
+    const progressBar = document.getElementById('progressBar') as HTMLDivElement;
+    const votesForLabel = document.getElementById('votesFor')!;
+    const votesAgainstLabel = document.getElementById('votesAgainst')!;
+    const totalVotesFor = document.getElementById('totalVotesFor')!;
+    const totalVotesAgainst = document.getElementById('totalVotesAgainst')!;
+    const majorityStatus = document.getElementById('majorityStatus')!;
+    const selectedPartyTags = document.getElementById('selectedPartyTags')!;
+    const selectAllBtn = document.getElementById('selectAllBtn') as HTMLButtonElement;
+    const clearAllBtn = document.getElementById('clearAllBtn') as HTMLButtonElement;
+    const totalSeatsEl = document.getElementById('totalSeats')!;
+    const majorityThresholdEl = document.getElementById('majorityThreshold')!;
+    const requiredVotesEl = document.getElementById('requiredVotes')!;
+    const councilTitle = document.getElementById('councilTitle')!;
+    const councilHeading = document.getElementById('councilHeading')!;
+    const councilDescription = document.getElementById('councilDescription')!;
+    const constellationsLink = document.getElementById('constellationsLink') as HTMLAnchorElement | null;
+
+    const selectedParties = new Set<string>();
+    let parties: Party[] = [];
+    let totalSeats = 0;
+    let majorityThreshold = 0;
+    let hadMajority = false;
+
+    function toggleParty(partyName: string): void {
+        if (selectedParties.has(partyName)) {
+            selectedParties.delete(partyName);
+        } else {
+            selectedParties.add(partyName);
+        }
+
+        const card = document.querySelector(`[data-name="${partyName}"]`);
+        if (card) {
+            card.classList.toggle('selected');
+        }
+
+        updateResults();
+    }
+
+    function renderCards(): void {
+        partyGrid.innerHTML = '';
+        parties.forEach((party) => {
+            const card = createPartyCard(
+                party,
+                () => toggleParty(party.name),
+                'name',
+            );
+            partyGrid.appendChild(card);
+        });
+    }
+
+    function updateResults(): void {
+        const selectedArray = Array.from(selectedParties);
+        const votesFor = selectedArray.reduce((sum, name) => {
+            const party = parties.find((p) => p.name === name);
+            return sum + (party?.seats || 0);
+        }, 0);
+
+        const votesAgainst = totalSeats - votesFor;
+        const percent = totalSeats > 0 ? (votesFor / totalSeats) * 100 : 0;
+
+        progressBar.style.width = `${percent}%`;
+        votesForLabel.textContent = String(votesFor);
+        votesAgainstLabel.textContent = String(votesAgainst);
+        totalVotesFor.textContent = String(votesFor);
+        totalVotesAgainst.textContent = String(votesAgainst);
+
+        const hasMajority = votesFor >= majorityThreshold;
+
+        if (hasMajority) {
+            majorityStatus.textContent = `Flertall (${votesFor} av ${totalSeats} seter)`;
+            majorityStatus.classList.remove('no-majority');
+            majorityStatus.classList.add('has-majority');
+            progressBar.classList.add('majority');
+        } else {
+            majorityStatus.textContent = `Mangler ${Math.max(majorityThreshold - votesFor, 0)} seter for flertall`;
+            majorityStatus.classList.remove('has-majority');
+            majorityStatus.classList.add('no-majority');
+            progressBar.classList.remove('majority');
+        }
+
+        if (hasMajority && !hadMajority) {
+            celebrateWithConfetti();
+        }
+        hadMajority = hasMajority;
+
+        renderSelectedParties(selectedArray);
+        updateActionButtons(selectAllBtn, clearAllBtn, parties.length, selectedParties.size);
+    }
+
+    function renderSelectedParties(selectedArray: string[]): void {
+        selectedPartyTags.innerHTML = '';
+
+        parties.forEach((party) => {
+            const isSelected = selectedArray.includes(party.name);
+            const chip = createPartyChip(party, isSelected, () => toggleParty(party.name));
+            selectedPartyTags.appendChild(chip);
+        });
+    }
+
+    selectAllBtn.addEventListener('click', () => {
+        selectedParties.clear();
+        document.querySelectorAll('.party-card').forEach((card) => {
+            card.classList.add('selected');
+            selectedParties.add((card as HTMLElement).dataset.name!);
+        });
+        updateResults();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+        selectedParties.clear();
+        document.querySelectorAll('.party-card').forEach((card) =>
+            card.classList.remove('selected'),
+        );
+        updateResults();
+    });
+
+    // Load data
+    fetchCouncilData()
+        .then((data) => {
+            parties = data.parties;
+            totalSeats = data.totalSeats;
+            majorityThreshold = data.majorityThreshold;
+
+            councilTitle.textContent = data.council.display;
+            councilHeading.textContent = data.council.display;
+            councilDescription.textContent = `Velg partier for å analysere flertallskonstellasjoner i ${data.council.display}.`;
+
+            totalSeatsEl.textContent = String(totalSeats);
+            majorityThresholdEl.textContent = String(majorityThreshold);
+            requiredVotesEl.textContent = String(majorityThreshold);
+
+            if (constellationsLink) {
+                constellationsLink.href = `party-constellations.html?council=${data.council.id}`;
+            }
+
+            renderCards();
+            updateResults();
+        })
+        .catch((error) => {
+            console.error('Failed to load data:', error);
+            majorityStatus.textContent = 'Klarte ikke å laste rådsdata.';
+        });
+});
