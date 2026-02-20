@@ -2,24 +2,18 @@
 
 .home-menu {
     margin-bottom: 3rem;
+    text-align: center;
 }
 
-.menu-section {
-    margin-bottom: 3rem;
+.home-subtitle {
+    font-size: 1.05rem;
+    color: var(--neutral-color);
+    margin-bottom: 2.5rem;
 }
 
-.menu-section h3 {
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: var(--primary-color);
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--accent-color);
-}
-
-.menu-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+.menu-row {
+    display: flex;
+    justify-content: center;
     gap: 1.5rem;
 }
 
@@ -28,59 +22,187 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 2rem;
+    flex: 1;
+    max-width: 240px;
+    padding: 2.5rem 1.5rem;
     background-color: var(--panel-bg);
     border: 2px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 16px;
     text-decoration: none;
     color: var(--primary-color);
     transition: all 0.3s ease;
     cursor: pointer;
-    min-height: 150px;
+    min-height: 200px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .menu-card:hover {
     border-color: var(--accent-color);
-    box-shadow: 0 6px 16px rgba(83, 151, 96, 0.2);
-    transform: translateY(-4px);
-    background-color: rgba(83, 151, 96, 0.05);
+    box-shadow: 0 8px 24px rgba(83, 151, 96, 0.2);
+    transform: translateY(-6px);
+    background-color: rgba(83, 151, 96, 0.04);
+}
+
+.menu-card-icon {
+    font-size: 2.5rem;
+    color: var(--accent-color);
+    margin-bottom: 1.2rem;
 }
 
 .menu-card-title {
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.15rem;
+    font-weight: 700;
     text-align: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
 }
 
 .menu-card-desc {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--neutral-color);
     text-align: center;
     line-height: 1.4;
 }
 
-@media (max-width: 768px) {
-    .menu-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 1rem;
+/* === District Modal === */
+
+.district-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.2s ease;
+}
+
+.district-modal-overlay.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.district-modal {
+    background: var(--panel-bg);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    width: 90%;
+    max-width: 540px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.district-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.district-modal-header h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.district-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    color: var(--neutral-color);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 0.2rem;
+    transition: color 0.2s;
+}
+
+.district-modal-close:hover {
+    color: var(--primary-color);
+}
+
+.district-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.district-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    background: var(--page-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--primary-color);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.district-link:hover {
+    border-color: var(--accent-color);
+    background: rgba(83, 151, 96, 0.08);
+    color: var(--accent-color);
+}
+
+/* === Responsive === */
+
+@media (max-width: 900px) {
+    .menu-row {
+        flex-wrap: wrap;
     }
 
     .menu-card {
-        padding: 1.5rem 1rem;
-        min-height: 120px;
+        flex: 1 1 calc(50% - 1rem);
+        max-width: none;
+        min-height: 170px;
+    }
+}
+
+@media (max-width: 520px) {
+    .menu-card {
+        flex: 1 1 100%;
+        min-height: 140px;
+        padding: 2rem 1rem;
+    }
+
+    .menu-card-icon {
+        font-size: 2rem;
     }
 
     .menu-card-title {
         font-size: 1rem;
     }
 
-    .menu-card-desc {
-        font-size: 0.75rem;
+    .district-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .menu-section h3 {
-        font-size: 1.1rem;
+    .district-modal {
+        padding: 1.5rem;
     }
 }
