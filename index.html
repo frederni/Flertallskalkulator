@@ -31,109 +31,66 @@
     <div class="container">
         <header>
             <div class="logo-container">
-                <a href="index.html" class="logo-text">Flertallskalkulator</a>
-            </div>
-            <div class="header-text">
-                <h1>Flertallskalkulator</h1>
-                <div class="header-subtitle">Analyser flertallskonstellasjoner i norske råd og storting</div>
+                <a href="index.html" class="logo-text"><i class="fa-solid fa-scale-balanced logo-icon"></i>
+                    Flertallskalkulator</a>
             </div>
             <div class="nav-links">
             </div>
         </header>
 
-        <div class="introduction">
-            <h2>Velkommen</h2>
-            <p>Velg ett råd eller storting for å analysere mulige flertallskonstellasjoner.</p>
-        </div>
-
         <div class="home-menu">
-            <div class="menu-section">
-                <h3>Storting og bystyre</h3>
-                <div class="menu-grid">
-                    <a href="council.html?council=stortinget" class="menu-card">
-                        <div class="menu-card-title">Stortinget</div>
-                    </a>
-                    <a href="council.html?council=oslo_council" class="menu-card">
-                        <div class="menu-card-title">Oslo Bystyre</div>
-                    </a>
+            <p class="home-subtitle">Velg ett råd eller storting for å analysere mulige flertallskonstellasjoner.</p>
+            <div class="menu-row">
+                <a href="council.html?council=stortinget" class="menu-card">
+                    <i class="fa-solid fa-landmark-dome menu-card-icon"></i>
+                    <div class="menu-card-title">Stortinget</div>
+                    <div class="menu-card-desc">Nasjonalforsamlingen</div>
+                </a>
+                <a href="council.html?council=oslo_council" class="menu-card">
+                    <i class="fa-solid fa-city menu-card-icon"></i>
+                    <div class="menu-card-title">Oslo bystyre</div>
+                    <div class="menu-card-desc">Kommunestyret i Oslo</div>
+                </a>
+                <div class="menu-card" id="bydelsCard">
+                    <i class="fa-solid fa-map-location-dot menu-card-icon"></i>
+                    <div class="menu-card-title">Bydelsutvalg</div>
+                    <div class="menu-card-desc">15 bydeler i Oslo</div>
                 </div>
+                <a href="party-constellations.html" class="menu-card">
+                    <i class="fa-solid fa-puzzle-piece menu-card-icon"></i>
+                    <div class="menu-card-title">Konstellasjoner</div>
+                    <div class="menu-card-desc">Flertallskombinasjoner</div>
+                </a>
             </div>
+        </div>
 
-            <div class="menu-section">
-                <h3>Bydelsutvalg i Oslo</h3>
-                <div class="menu-grid">
-                    <a href="council.html?council=alna" class="menu-card">
-                        <div class="menu-card-title">Alna</div>
-                    </a>
-                    <a href="council.html?council=bjerke" class="menu-card">
-                        <div class="menu-card-title">Bjerke</div>
-                    </a>
-                    <a href="council.html?council=frogner" class="menu-card">
-                        <div class="menu-card-title">Frogner</div>
-                    </a>
-                    <a href="council.html?council=gamle_oslo" class="menu-card">
-                        <div class="menu-card-title">Gamle Oslo</div>
-                    </a>
-                    <a href="council.html?council=grorud" class="menu-card">
-                        <div class="menu-card-title">Grorud</div>
-                    </a>
-                    <a href="council.html?council=grunerlokka" class="menu-card">
-                        <div class="menu-card-title">Grünerløkka</div>
-                    </a>
-                    <a href="council.html?council=nordre_aker" class="menu-card">
-                        <div class="menu-card-title">Nordre Aker</div>
-                    </a>
-                    <a href="council.html?council=nordstrand" class="menu-card">
-                        <div class="menu-card-title">Nordstrand</div>
-                    </a>
-                    <a href="council.html?council=sagene" class="menu-card">
-                        <div class="menu-card-title">Sagene</div>
-                    </a>
-                    <a href="council.html?council=st_hanshaugen" class="menu-card">
-                        <div class="menu-card-title">St. Hanshaugen</div>
-                    </a>
-                    <a href="council.html?council=stovner" class="menu-card">
-                        <div class="menu-card-title">Stovner</div>
-                    </a>
-                    <a href="council.html?council=sondre_nordstrand" class="menu-card">
-                        <div class="menu-card-title">Søndre Nordstrand</div>
-                    </a>
-                    <a href="council.html?council=ullern" class="menu-card">
-                        <div class="menu-card-title">Ullern</div>
-                    </a>
-                    <a href="council.html?council=vestre_aker" class="menu-card">
-                        <div class="menu-card-title">Vestre Aker</div>
-                    </a>
-                    <a href="council.html?council=ostensjo" class="menu-card">
-                        <div class="menu-card-title">Østensjø</div>
-                    </a>
+        <div class="district-modal-overlay" id="districtOverlay">
+            <div class="district-modal">
+                <div class="district-modal-header">
+                    <h3>Velg bydelsutvalg</h3>
+                    <button class="district-modal-close" id="districtClose">&times;</button>
                 </div>
-            </div>
-
-            <div class="menu-section">
-                <h3>Verktøy</h3>
-                <div class="menu-grid">
-                    <a href="party-constellations.html" class="menu-card">
-                        <div class="menu-card-title">Konstellasjoner</div>
-                        <div class="menu-card-desc">Se alle flertallskombinasjoner</div>
-                    </a>
+                <div class="district-grid">
+                    <a href="council.html?council=alna" class="district-link">Alna</a>
+                    <a href="council.html?council=bjerke" class="district-link">Bjerke</a>
+                    <a href="council.html?council=frogner" class="district-link">Frogner</a>
+                    <a href="council.html?council=gamle_oslo" class="district-link">Gamle Oslo</a>
+                    <a href="council.html?council=grorud" class="district-link">Grorud</a>
+                    <a href="council.html?council=grunerlokka" class="district-link">Grünerløkka</a>
+                    <a href="council.html?council=nordre_aker" class="district-link">Nordre Aker</a>
+                    <a href="council.html?council=nordstrand" class="district-link">Nordstrand</a>
+                    <a href="council.html?council=sagene" class="district-link">Sagene</a>
+                    <a href="council.html?council=st_hanshaugen" class="district-link">St. Hanshaugen</a>
+                    <a href="council.html?council=stovner" class="district-link">Stovner</a>
+                    <a href="council.html?council=sondre_nordstrand" class="district-link">Søndre Nordstrand</a>
+                    <a href="council.html?council=ullern" class="district-link">Ullern</a>
+                    <a href="council.html?council=vestre_aker" class="district-link">Vestre Aker</a>
+                    <a href="council.html?council=ostensjo" class="district-link">Østensjø</a>
                 </div>
             </div>
         </div>
 
-        <footer>
-            <div class="footer-line">
-                <i class="fa-brands fa-github footer-icon"></i>
-                Laget av <a href="https://github.com/frederni" target="_blank">@frederni</a>
-            </div>
-            <div class="footer-line">
-                Basert på <a href="https://github.com/Thomaxelsen/Flertallskalkulator"
-                    target="_blank">Thomaxelsen/Flertallskalkulator</a>
-            </div>
-            <div class="footer-line footer-muted">
-                Til bruk for informasjonsformål. Data kan inneholde feil.
-            </div>
-        </footer>
+        <footer id="siteFooter"></footer>
     </div>
 
     <script type="module" src="/src/pages/index.ts"></script>

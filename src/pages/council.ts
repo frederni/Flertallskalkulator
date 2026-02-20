@@ -3,6 +3,7 @@ import '../styles/base.css';
 import '../styles/navigation.css';
 import '../styles/council.css';
 import { initNavigation } from '../components/navigation';
+import { initFooter } from '../components/footer';
 import { createPartyCard, createPartyChip } from '../components/partyCard';
 import { updateActionButtons } from '../components/actionButtons';
 import { celebrateWithConfetti } from '../components/confetti';
@@ -11,6 +12,7 @@ import type { Party } from '../types';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
+    initFooter();
 
     const partyGrid = document.getElementById('partyGrid')!;
     const progressBar = document.getElementById('progressBar') as HTMLDivElement;
@@ -25,9 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalSeatsEl = document.getElementById('totalSeats')!;
     const majorityThresholdEl = document.getElementById('majorityThreshold')!;
     const requiredVotesEl = document.getElementById('requiredVotes')!;
-    const councilTitle = document.getElementById('councilTitle')!;
-    const councilHeading = document.getElementById('councilHeading')!;
-    const councilDescription = document.getElementById('councilDescription')!;
+    const councilTitle = document.getElementById('councilTitle');
+    const councilHeading = document.getElementById('councilHeading');
+    const councilDescription = document.getElementById('councilDescription');
     const constellationsLink = document.getElementById('constellationsLink') as HTMLAnchorElement | null;
 
     const selectedParties = new Set<string>();
@@ -136,9 +138,15 @@ document.addEventListener('DOMContentLoaded', () => {
             totalSeats = data.totalSeats;
             majorityThreshold = data.majorityThreshold;
 
-            councilTitle.textContent = data.council.display;
-            councilHeading.textContent = data.council.display;
-            councilDescription.textContent = `Velg partier for å analysere flertallskonstellasjoner i ${data.council.display}.`;
+            if (councilTitle) {
+                councilTitle.textContent = data.council.display;
+            }
+            if (councilHeading) {
+                councilHeading.textContent = data.council.display;
+            }
+            if (councilDescription) {
+                councilDescription.textContent = `Velg partier for å analysere flertallskonstellasjoner i ${data.council.display}.`;
+            }
 
             totalSeatsEl.textContent = String(totalSeats);
             majorityThresholdEl.textContent = String(majorityThreshold);

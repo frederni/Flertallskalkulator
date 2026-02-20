@@ -3,6 +3,7 @@ import '../styles/base.css';
 import '../styles/navigation.css';
 import '../styles/constellations.css';
 import { initNavigation } from '../components/navigation';
+import { initFooter } from '../components/footer';
 import { createPartyCard, createPartyTag } from '../components/partyCard';
 import { updateActionButtons } from '../components/actionButtons';
 import { fetchCouncilData, getCouncilIdFromUrl } from '../utils/councilData';
@@ -12,6 +13,7 @@ import type { Party, MajorityCombination } from '../types';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
+    initFooter();
 
     const partySelector = document.getElementById('partySelector')!;
     const resultsOutput = document.getElementById('resultsOutput')!;
@@ -19,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const majorityThresholdEl = document.getElementById('majorityThreshold')!;
     const selectAllBtn = document.getElementById('selectAllBtn') as HTMLButtonElement;
     const clearAllBtn = document.getElementById('clearAllBtn') as HTMLButtonElement;
-    const subtitle = document.getElementById('constellationsSubtitle');
     const councilSelect = document.getElementById('councilSelect') as HTMLSelectElement;
 
     const selectedParties = new Set<string>();
@@ -172,9 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
             parties = data.parties;
             majorityThreshold = data.majorityThreshold;
 
-            if (subtitle) {
-                subtitle.textContent = `Se alle flertallskombinasjoner i ${data.council.display}`;
-            }
 
             totalSeatsEl.textContent = String(data.totalSeats);
             majorityThresholdEl.textContent = String(data.majorityThreshold);
