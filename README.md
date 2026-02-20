@@ -1,5 +1,10 @@
 # Flertallskalkulator
 
+[![Deploy](https://img.shields.io/github/actions/workflow/status/frederni/Flertallskalkulator/deploy.yml?label=deploy)](https://github.com/frederni/Flertallskalkulator/actions)
+[![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-green)](https://frederni.github.io/Flertallskalkulator/)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+
 > -- Nettbasert flertallskalkulator for å analysere politiske konstellasjoner i norske folkevalgte organer.
 
 Flertallskalkulator lar brukere velge politiske partier og se om deres samlede representasjon overskrider flertallskravet i ulike norske folkevalgte organer: Stortinget, Oslo bystyre og 15 bydelsutvalg i Oslo.
