@@ -29,6 +29,11 @@ function sharedHeadTagsPlugin() {
 export default defineConfig({
     root: '.',
     base: './',
+    resolve: {
+        alias: {
+            '@': resolve(__dirname, 'src'),
+        },
+    },
     plugins: [sharedHeadTagsPlugin()],
     build: {
         outDir: 'dist',
