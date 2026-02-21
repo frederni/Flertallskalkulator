@@ -51,10 +51,15 @@ Flertallskalkulator lar brukere velge politiske partier og se om deres samlede r
 │   ├── config/
 │   │   ├── parties.ts            # Parti-metadata (navn, forkortelser, farger, logoer)
 │   │   ├── councils.ts           # Rådskonfigurasjon (Storting, bystyre, BU)
-│   │   └── navigation.ts         # Navigasjonsstruktur
+│   │   ├── navigation.ts         # Navigasjonsstruktur
+│   │   └── urlParams.ts          # Delte query-parameternavn
 │   ├── utils/
 │   │   ├── csvParser.ts          # CSV-parsing og -henting
 │   │   ├── councilData.ts        # Datahenting og -prosessering
+│   │   ├── urlState.ts           # Delt URL/query state-håndtering
+│   │   ├── councilSelect.ts      # Delt rendering av råd-select med grupper
+│   │   ├── dom.ts                # Delt typed DOM-oppslag (required/optional)
+│   │   ├── partyState.ts         # Delt partiseleksjon/indexering (velg/fjern/summering)
 │   │   └── combinations.ts       # Beregninger
 │   ├── components/
 │   │   ├── partyCard.ts          # Parti-cards
@@ -105,11 +110,33 @@ npm run typecheck
 
 1. Legg til rådskonfigurasjon i `src/config/councils.ts`
 2. Opprett CSV-fil i `public/data/` med kolonner `party,seats`
-3. Legg til navigasjonslenke i `src/config/navigation.ts`
+
+Navigasjon, rådvelger i konstellasjonssiden og bydelslenker på forsiden genereres automatisk fra `councils.ts`.
 
 ### Dataformat
 
 Alle CSV-filer bruker samme format: `party,seats` (partinavn og antall mandater).
+
+CSV valideres ved innlasting:
+
+- `party` må være utfylt
+- `seats` må være et ikke-negativt heltall
+- partinavn må være unike innen én fil
+
+Ugyldige CSV-filer feiler med tydelig feilmelding i konsollen i stedet for stille fallback.
+
+### URL state
+
+Delingstilstand (`parties`, `minimal`, `size`, `districtModal`, `district`) håndteres via felles util i `src/utils/urlState.ts`.
+
+### Styling og DRY
+
+- Komponenter bruker i hovedsak CSS-klasser + CSS-variabler (i stedet for mange inline style-mutasjoner i TypeScript).
+- Felles styling for parti-elementer ligger i `src/styles/base.css` (`party-chip`, `party-tag`, `party-initials-small`, etc.).
+- Ukjente token-referanser er ryddet slik at forsiden bruker eksisterende design tokens (`--color-bg-main`).
+- Felles sidekrom (header, hamburger-ikon, mobilmeny og overlay) rendres sentralt i `src/components/navigation.ts`.
+- Felles head-metadata (CSP + Font Awesome) injiseres sentralt i `vite.config.ts` via HTML-transform, i stedet for duplisering i hver HTML-visning.
+- Side-spesifikke `<title>`-verdier settes også sentralt i `vite.config.ts` (`PAGE_TITLES`), slik at tittelendringer gjøres ett sted.
 
 **Merk:** Antall mandater per parti er manuelt hentet fra valgresultatene i hhv. 2023 for lokalvalget og 2025 for Stortingsvalget. Er noen tall feil? ***Ta gjerne kontakt, eller opprett et issue / en PR.***
 
