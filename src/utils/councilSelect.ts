@@ -1,4 +1,4 @@
-import type { CouncilGroup } from '../types';
+import type { CouncilGroup } from '@/types';
 
 export function populateCouncilSelect(
     selectEl: HTMLSelectElement,

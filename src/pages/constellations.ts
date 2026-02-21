@@ -2,26 +2,26 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/navigation.css';
 import '../styles/constellations.css';
-import { initNavigation } from '../components/navigation';
-import { initFooter } from '../components/footer';
-import { createPartyCard, createPartyTag } from '../components/partyCard';
-import { updateActionButtons } from '../components/actionButtons';
-import { fetchCouncilData, getCouncilIdFromUrl } from '../utils/councilData';
-import { getCouncilGroups } from '../config/councils';
-import { getCombinations } from '../utils/combinations';
-import { populateCouncilSelect } from '../utils/councilSelect';
+import { initNavigation } from '@/components/navigation';
+import { initFooter } from '@/components/footer';
+import { createPartyCard, createPartyTag } from '@/components/partyCard';
+import { updateActionButtons } from '@/components/actionButtons';
+import { fetchCouncilData, getCouncilIdFromUrl } from '@/utils/councilData';
+import { getCouncilGroups } from '@/config/councils';
+import { getCombinations } from '@/utils/combinations';
+import { populateCouncilSelect } from '@/utils/councilSelect';
 import {
     applyInitialCardSelection,
     clearAllPartyCards,
     createPartyIndex,
     getSeatsForPartyNames,
     selectAllPartyCards,
-} from '../utils/partyState';
-import { URL_PARAM } from '../config/urlParams';
+} from '@/utils/partyState';
+import { URL_PARAM } from '@/config/urlParams';
 import {
     getOptionalByDataAttribute,
     getRequiredElement,
-} from '../utils/dom';
+} from '@/utils/dom';
 import {
     getSearchParams,
     readFlagParam,
@@ -31,8 +31,8 @@ import {
     writeFlagParam,
     writeListParam,
     writeOptionalParam,
-} from '../utils/urlState';
-import type { Party, MajorityCombination } from '../types';
+} from '@/utils/urlState';
+import type { Party, MajorityCombination } from '@/types';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();

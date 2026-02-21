@@ -2,32 +2,32 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/navigation.css';
 import '../styles/council.css';
-import { initNavigation } from '../components/navigation';
-import { initFooter } from '../components/footer';
-import { createPartyCard, createPartyChip } from '../components/partyCard';
-import { updateActionButtons } from '../components/actionButtons';
-import { celebrateWithConfetti } from '../components/confetti';
-import { fetchCouncilData } from '../utils/councilData';
+import { initNavigation } from '@/components/navigation';
+import { initFooter } from '@/components/footer';
+import { createPartyCard, createPartyChip } from '@/components/partyCard';
+import { updateActionButtons } from '@/components/actionButtons';
+import { celebrateWithConfetti } from '@/components/confetti';
+import { fetchCouncilData } from '@/utils/councilData';
 import {
     applyInitialCardSelection,
     clearAllPartyCards,
     createPartyIndex,
     getSeatsForPartyNames,
     selectAllPartyCards,
-} from '../utils/partyState';
-import { URL_PARAM } from '../config/urlParams';
+} from '@/utils/partyState';
+import { URL_PARAM } from '@/config/urlParams';
 import {
     getOptionalByDataAttribute,
     getOptionalElement,
     getRequiredElement,
-} from '../utils/dom';
+} from '@/utils/dom';
 import {
     getSearchParams,
     readListParam,
     replaceSearchParams,
     writeListParam,
-} from '../utils/urlState';
-import type { Party } from '../types';
+} from '@/utils/urlState';
+import type { Party } from '@/types';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();

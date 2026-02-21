@@ -1,4 +1,4 @@
-import { getOptionalBySelector, getOptionalElement } from '../utils/dom';
+import { getOptionalBySelector, getOptionalElement } from '@/utils/dom';
 
 export function initFooter(): void {
     const footer = getOptionalElement<HTMLElement>('siteFooter') ?? getOptionalBySelector<HTMLElement>('footer');

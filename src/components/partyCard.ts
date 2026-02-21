@@ -1,5 +1,5 @@
-import type { Party } from '../types';
-import { getLogoPath } from '../config/parties';
+import type { Party } from '@/types';
+import { getLogoPath } from '@/config/parties';
 
 /** Attach fallback behavior to a party logo image */
 export function attachLogoFallback(

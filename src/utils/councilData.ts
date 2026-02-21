@@ -1,9 +1,9 @@
-import type { CsvRow, Party } from '../types';
-import { getAbbr, getColor } from '../config/parties';
-import { getCouncil } from '../config/councils';
-import { URL_PARAM } from '../config/urlParams';
+import type { CsvRow, Party } from '@/types';
+import { getAbbr, getColor } from '@/config/parties';
+import { getCouncil } from '@/config/councils';
+import { URL_PARAM } from '@/config/urlParams';
 import { fetchAndParseCsv } from './csvParser';
-import type { CouncilConfig } from '../types';
+import type { CouncilConfig } from '@/types';
 
 export interface CouncilData {
     council: CouncilConfig;

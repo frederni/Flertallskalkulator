@@ -1,4 +1,4 @@
-import type { CsvRow } from '../types';
+import type { CsvRow } from '@/types';
 import Papa from 'papaparse';
 
 /** Parse CSV text into an array of objects */

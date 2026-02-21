@@ -1,5 +1,5 @@
-import { linkCategories } from '../config/navigation';
-import { getOptionalElement, getOptionalBySelector } from '../utils/dom';
+import { linkCategories } from '@/config/navigation';
+import { getOptionalElement, getOptionalBySelector } from '@/utils/dom';
 
 const HEADER_TEMPLATE = `
     <div class="logo-container">

@@ -2,18 +2,18 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/navigation.css';
 import '../styles/home.css';
-import { initNavigation } from '../components/navigation';
-import { initFooter } from '../components/footer';
-import { getCouncilGroups } from '../config/councils';
-import { URL_PARAM } from '../config/urlParams';
-import { getRequiredElement } from '../utils/dom';
+import { initNavigation } from '@/components/navigation';
+import { initFooter } from '@/components/footer';
+import { getCouncilGroups } from '@/config/councils';
+import { URL_PARAM } from '@/config/urlParams';
+import { getRequiredElement } from '@/utils/dom';
 import {
     getSearchParams,
     readParam,
     replaceSearchParams,
     writeFlagParam,
     writeOptionalParam,
-} from '../utils/urlState';
+} from '@/utils/urlState';
 
 function initDistrictModal(): void {
     const card = getRequiredElement<HTMLDivElement>('bydelsCard');

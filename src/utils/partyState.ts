@@ -1,4 +1,4 @@
-import type { Party } from '../types';
+import type { Party } from '@/types';
 import { getOptionalByDataAttribute, getRequiredDatasetValue } from './dom';
 
 export interface PartyIndex {
