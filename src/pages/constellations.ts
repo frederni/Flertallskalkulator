@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const councilSelect = getRequiredElement<HTMLSelectElement>('councilSelect');
     const minimalWinningOnlyEl = getRequiredElement<HTMLInputElement>('minimalWinningOnly');
     const coalitionSizeFilterEl = getRequiredElement<HTMLSelectElement>('coalitionSizeFilter');
-    const partySearchInput = getRequiredElement<HTMLInputElement>('partySearchInput');
     const lockedPartyControls = getRequiredElement<HTMLDivElement>('lockedPartyControls');
     const lockedPartyTags = getRequiredElement<HTMLDivElement>('lockedPartyTags');
     const kingmakerCard = getRequiredElement<HTMLDivElement>('kingmakerCard');
@@ -97,22 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
         kingmakerCard.hidden = true;
         compareCard.hidden = true;
         resultsOutput.innerHTML = `<p class="placeholder-text">${message}</p>`;
-    }
-
-    function applyPartySearchFilter(): void {
-        const query = partySearchInput.value.trim().toLowerCase();
-
-        document.querySelectorAll<HTMLElement>('.party-card').forEach((card) => {
-            const partyName = card.dataset.partyName;
-            if (!partyName) return;
-
-            const party = partyIndex.byName.get(partyName);
-            if (!party) return;
-
-            const searchText = `${party.name} ${party.short}`.toLowerCase();
-            const isVisible = !query || searchText.includes(query);
-            card.hidden = !isVisible;
-        });
     }
 
     function applyInitialSelectionFromUrl(): void {
@@ -221,8 +204,6 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             partySelector.appendChild(card);
         });
-
-        applyPartySearchFilter();
     }
 
     function calculateKingmakerStats(combos: MajorityCombination[]): KingmakerStat[] {
@@ -416,7 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     minimalWinningOnlyEl.addEventListener('change', updateResults);
     coalitionSizeFilterEl.addEventListener('change', updateResults);
-    partySearchInput.addEventListener('input', applyPartySearchFilter);
     compareSelectA.addEventListener('change', renderCompareOutput);
     compareSelectB.addEventListener('change', renderCompareOutput);
 
