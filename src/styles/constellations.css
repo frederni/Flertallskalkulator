@@ -64,6 +64,28 @@
     padding-bottom: 10px;
 }
 
+.party-search-row {
+    margin: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.party-search-row label {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.party-search-row input {
+    flex: 1;
+    max-width: 280px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    color: var(--color-text);
+}
+
 /* On constellations page, selected uses green border */
 .selection-container .party-card.selected {
     border-color: var(--primary-color);
@@ -77,6 +99,46 @@
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.insight-card {
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--color-bg-main);
+}
+
+.insight-card h3 {
+    margin: 0 0 6px;
+    color: var(--primary-color);
+    font-size: 1rem;
+}
+
+.kingmaker-row {
+    font-size: 0.95rem;
+    color: var(--color-text);
+}
+
+.compare-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.compare-controls select {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px;
+    background: #fff;
+    color: var(--color-text);
+}
+
+.compare-line {
+    font-size: 0.95rem;
+    color: var(--color-text);
 }
 
 .placeholder-text {

@@ -21,6 +21,10 @@
                 <h2>1. Velg partier</h2>
                 <p class="info-text">Totalt seter: <strong id="totalSeats">–</strong>. Flertall: <strong
                         id="majorityThreshold">–</strong>.</p>
+                <div class="party-search-row">
+                    <label for="partySearchInput">Søk parti:</label>
+                    <input id="partySearchInput" type="search" placeholder="Navn eller forkortelse" />
+                </div>
                 <div class="party-selector" id="partySelector"></div>
                 <div class="action-buttons">
                     <button id="selectAllBtn">Velg alle</button>
@@ -49,6 +53,20 @@
 
             <div class="results-container" id="resultsContainer">
                 <h2>Resultater</h2>
+                <div class="insight-card" id="kingmakerCard" hidden>
+                    <h3>Kingmaker</h3>
+                    <p id="kingmakerSummary"></p>
+                    <div id="kingmakerList"></div>
+                </div>
+
+                <div class="insight-card" id="compareCard" hidden>
+                    <h3>Sammenlign koalisjoner</h3>
+                    <div class="compare-controls">
+                        <select id="compareSelectA"></select>
+                        <select id="compareSelectB"></select>
+                    </div>
+                    <div id="compareOutput"></div>
+                </div>
                 <div id="resultsOutput">
                     <p class="placeholder-text">Velg to eller flere partier for å se flertallskombinasjoner.</p>
                 </div>

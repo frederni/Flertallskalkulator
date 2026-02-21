@@ -34,6 +34,11 @@ import {
 } from '@/utils/urlState';
 import type { Party, MajorityCombination } from '@/types';
 
+interface KingmakerStat {
+    partyName: string;
+    count: number;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
     initFooter();
@@ -47,8 +52,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const councilSelect = getRequiredElement<HTMLSelectElement>('councilSelect');
     const minimalWinningOnlyEl = getRequiredElement<HTMLInputElement>('minimalWinningOnly');
     const coalitionSizeFilterEl = getRequiredElement<HTMLSelectElement>('coalitionSizeFilter');
+    const partySearchInput = getRequiredElement<HTMLInputElement>('partySearchInput');
     const lockedPartyControls = getRequiredElement<HTMLDivElement>('lockedPartyControls');
     const lockedPartyTags = getRequiredElement<HTMLDivElement>('lockedPartyTags');
+    const kingmakerCard = getRequiredElement<HTMLDivElement>('kingmakerCard');
+    const kingmakerSummary = getRequiredElement<HTMLParagraphElement>('kingmakerSummary');
+    const kingmakerList = getRequiredElement<HTMLDivElement>('kingmakerList');
+    const compareCard = getRequiredElement<HTMLDivElement>('compareCard');
+    const compareSelectA = getRequiredElement<HTMLSelectElement>('compareSelectA');
+    const compareSelectB = getRequiredElement<HTMLSelectElement>('compareSelectB');
+    const compareOutput = getRequiredElement<HTMLDivElement>('compareOutput');
 
     const selectedParties = new Set<string>();
     const lockedParties = new Set<string>();
@@ -57,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let parties: Party[] = [];
     let partyIndex = createPartyIndex([]);
     let majorityThreshold = 0;
+    let latestMajorityCombos: MajorityCombination[] = [];
 
     const initialMinimal = readFlagParam(URL_PARAM.minimal);
     const initialSize = readParam(URL_PARAM.size);
@@ -79,7 +93,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setResultsPlaceholder(message: string): void {
+        latestMajorityCombos = [];
+        kingmakerCard.hidden = true;
+        compareCard.hidden = true;
         resultsOutput.innerHTML = `<p class="placeholder-text">${message}</p>`;
+    }
+
+    function applyPartySearchFilter(): void {
+        const query = partySearchInput.value.trim().toLowerCase();
+
+        document.querySelectorAll<HTMLElement>('.party-card').forEach((card) => {
+            const partyName = card.dataset.partyName;
+            if (!partyName) return;
+
+            const party = partyIndex.byName.get(partyName);
+            if (!party) return;
+
+            const searchText = `${party.name} ${party.short}`.toLowerCase();
+            const isVisible = !query || searchText.includes(query);
+            card.hidden = !isVisible;
+        });
     }
 
     function applyInitialSelectionFromUrl(): void {
@@ -188,6 +221,111 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             partySelector.appendChild(card);
         });
+
+        applyPartySearchFilter();
+    }
+
+    function calculateKingmakerStats(combos: MajorityCombination[]): KingmakerStat[] {
+        const counts = new Map<string, number>();
+
+        combos.forEach((item) => {
+            item.combo.forEach((partyName) => {
+                const seats = partyIndex.seatsByName.get(partyName) ?? 0;
+                const withoutPartySeats = item.seatCount - seats;
+                if (withoutPartySeats < majorityThreshold) {
+                    counts.set(partyName, (counts.get(partyName) ?? 0) + 1);
+                }
+            });
+        });
+
+        return Array.from(counts.entries())
+            .map(([partyName, count]) => ({ partyName, count }))
+            .sort((a, b) => b.count - a.count);
+    }
+
+    function renderKingmaker(combos: MajorityCombination[]): void {
+        const stats = calculateKingmakerStats(combos);
+        if (stats.length === 0) {
+            kingmakerCard.hidden = true;
+            return;
+        }
+
+        const top = stats[0];
+        kingmakerSummary.textContent = `${top.partyName} er avgjørende i ${top.count} flertallskombinasjoner.`;
+
+        kingmakerList.innerHTML = '';
+        stats.slice(0, 5).forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'kingmaker-row';
+            row.textContent = `${item.partyName}: ${item.count}`;
+            kingmakerList.appendChild(row);
+        });
+
+        kingmakerCard.hidden = false;
+    }
+
+    function getComboKey(combo: string[]): string {
+        return combo.join('|');
+    }
+
+    function getComboLabel(item: MajorityCombination): string {
+        return `${item.combo.join(' + ')} (${item.seatCount})`;
+    }
+
+    function renderCompareOutput(): void {
+        const keyA = compareSelectA.value;
+        const keyB = compareSelectB.value;
+
+        const comboA = latestMajorityCombos.find((item) => getComboKey(item.combo) === keyA);
+        const comboB = latestMajorityCombos.find((item) => getComboKey(item.combo) === keyB);
+
+        if (!comboA || !comboB) {
+            compareOutput.textContent = 'Velg to koalisjoner for å se forskjeller.';
+            return;
+        }
+
+        const onlyA = comboA.combo.filter((party) => !comboB.combo.includes(party));
+        const onlyB = comboB.combo.filter((party) => !comboA.combo.includes(party));
+        const seatDiff = comboA.seatCount - comboB.seatCount;
+
+        const lines = [
+            `A: ${comboA.seatCount} seter`,
+            `B: ${comboB.seatCount} seter`,
+            `Forskjell: ${seatDiff >= 0 ? '+' : ''}${seatDiff} seter`,
+            `Kun i A: ${onlyA.length > 0 ? onlyA.join(', ') : 'Ingen'}`,
+            `Kun i B: ${onlyB.length > 0 ? onlyB.join(', ') : 'Ingen'}`,
+        ];
+
+        compareOutput.innerHTML = lines.map((line) => `<div class="compare-line">${line}</div>`).join('');
+    }
+
+    function renderCompareControls(combos: MajorityCombination[]): void {
+        compareSelectA.innerHTML = '';
+        compareSelectB.innerHTML = '';
+
+        combos.forEach((item, index) => {
+            const key = getComboKey(item.combo);
+
+            const optionA = document.createElement('option');
+            optionA.value = key;
+            optionA.textContent = `A${index + 1}: ${getComboLabel(item)}`;
+            compareSelectA.appendChild(optionA);
+
+            const optionB = document.createElement('option');
+            optionB.value = key;
+            optionB.textContent = `B${index + 1}: ${getComboLabel(item)}`;
+            compareSelectB.appendChild(optionB);
+        });
+
+        if (combos.length >= 2) {
+            compareSelectA.selectedIndex = 0;
+            compareSelectB.selectedIndex = 1;
+            compareCard.hidden = false;
+            renderCompareOutput();
+            return;
+        }
+
+        compareCard.hidden = true;
     }
 
     function updateResults(): void {
@@ -223,6 +361,8 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
+        latestMajorityCombos = majorityCombos;
+
         resultsOutput.innerHTML = '';
 
         if (majorityCombos.length === 0) {
@@ -230,6 +370,9 @@ document.addEventListener('DOMContentLoaded', () => {
             updateActionButtons(selectAllBtn, clearAllBtn, parties.length, selectedParties.size);
             return;
         }
+
+        renderKingmaker(majorityCombos);
+        renderCompareControls(majorityCombos);
 
         majorityCombos.forEach((item) => {
             const resultDiv = document.createElement('div');
@@ -273,6 +416,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     minimalWinningOnlyEl.addEventListener('change', updateResults);
     coalitionSizeFilterEl.addEventListener('change', updateResults);
+    partySearchInput.addEventListener('input', applyPartySearchFilter);
+    compareSelectA.addEventListener('change', renderCompareOutput);
+    compareSelectB.addEventListener('change', renderCompareOutput);
 
     // Load data
     fetchCouncilData()
