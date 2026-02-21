@@ -1,9 +1,20 @@
-/** Generate all combinations of arr of size >= 2 */
-export function getCombinations<T>(arr: T[]): T[][] {
+export interface CombinationOptions {
+    minSize?: number;
+    maxSize?: number;
+}
+
+/** Generate all combinations of arr between minSize and maxSize */
+export function getCombinations<T>(arr: T[], options: CombinationOptions = {}): T[][] {
     const result: T[][] = [];
     const n = arr.length;
+    const minSize = Math.max(2, options.minSize ?? 2);
+    const maxSize = Math.min(n, options.maxSize ?? n);
 
-    for (let size = 2; size <= n; size++) {
+    if (minSize > maxSize || n < 2) {
+        return result;
+    }
+
+    for (let size = minSize; size <= maxSize; size++) {
         function findCombos(start: number, current: T[]): void {
             if (current.length === size) {
                 result.push([...current]);

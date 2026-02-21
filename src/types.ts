@@ -25,6 +25,12 @@ export interface CouncilConfig {
     dataPath: string;
 }
 
+/** Grouped councils for selector/navigation rendering */
+export interface CouncilGroup {
+    label: string;
+    councils: CouncilConfig[];
+}
+
 /** A navigation link */
 export interface NavLink {
     href: string;

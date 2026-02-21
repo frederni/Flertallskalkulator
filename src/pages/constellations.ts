@@ -7,7 +7,7 @@ import { initFooter } from '../components/footer';
 import { createPartyCard, createPartyTag } from '../components/partyCard';
 import { updateActionButtons } from '../components/actionButtons';
 import { fetchCouncilData, getCouncilIdFromUrl } from '../utils/councilData';
-import { getCouncil } from '../config/councils';
+import { getCouncilGroups } from '../config/councils';
 import { getCombinations } from '../utils/combinations';
 import type { Party, MajorityCombination } from '../types';
 
@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectAllBtn = document.getElementById('selectAllBtn') as HTMLButtonElement;
     const clearAllBtn = document.getElementById('clearAllBtn') as HTMLButtonElement;
     const councilSelect = document.getElementById('councilSelect') as HTMLSelectElement;
+    const minimalWinningOnlyEl = document.getElementById('minimalWinningOnly') as HTMLInputElement;
+    const coalitionSizeFilterEl = document.getElementById('coalitionSizeFilter') as HTMLSelectElement;
 
     const selectedParties = new Set<string>();
     let parties: Party[] = [];
@@ -30,22 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Populate council selector with optgroups
     const currentCouncilId = getCouncilIdFromUrl();
 
-    const mainCouncils = [
-        getCouncil('stortinget')!,
-        getCouncil('oslo_council')!,
-    ];
-    const districtCouncils = [
-        'alna', 'bjerke', 'frogner', 'gamle_oslo', 'grorud', 'grunerlokka',
-        'nordre_aker', 'nordstrand', 'sagene', 'st_hanshaugen', 'stovner',
-        'sondre_nordstrand', 'ullern', 'vestre_aker', 'ostensjo',
-    ].map((id) => getCouncil(id)!);
-
-    const groups: { label: string; councils: typeof mainCouncils }[] = [
-        { label: 'Storting og bystyre', councils: mainCouncils },
-        { label: 'Bydelsutvalg', councils: districtCouncils },
-    ];
-
-    groups.forEach(({ label, councils }) => {
+    getCouncilGroups().forEach(({ label, councils }) => {
         const optgroup = document.createElement('optgroup');
         optgroup.label = label;
         councils.forEach((council) => {
@@ -59,6 +46,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         councilSelect.appendChild(optgroup);
     });
+
+    function getSizeRange(): { minSize: number; maxSize?: number } {
+        switch (coalitionSizeFilterEl.value) {
+            case '2':
+                return { minSize: 2, maxSize: 2 };
+            case '3':
+                return { minSize: 3, maxSize: 3 };
+            case '4plus':
+                return { minSize: 4 };
+            default:
+                return { minSize: 2 };
+        }
+    }
+
+    function getSeatCountForCombo(combo: string[]): number {
+        return combo.reduce((sum, name) => {
+            const party = parties.find((p) => p.name === name);
+            return sum + (party?.seats || 0);
+        }, 0);
+    }
+
+    function isMinimalWinning(combo: string[], seatCount: number): boolean {
+        if (seatCount < majorityThreshold) {
+            return false;
+        }
+
+        return combo.every((partyName) => {
+            const reducedCombo = combo.filter((name) => name !== partyName);
+            return getSeatCountForCombo(reducedCombo) < majorityThreshold;
+        });
+    }
 
     councilSelect.addEventListener('change', () => {
         const url = new URL(window.location.href);
@@ -98,18 +116,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const partyArray = Array.from(selectedParties);
-        const combinations = getCombinations(partyArray);
+        const sizeRange = getSizeRange();
+        const combinations = getCombinations(partyArray, sizeRange);
 
-        const majorityCombos: MajorityCombination[] = combinations
+        let majorityCombos: MajorityCombination[] = combinations
             .map((combo) => {
-                const seatCount = combo.reduce((sum, name) => {
-                    const party = parties.find((p) => p.name === name);
-                    return sum + (party?.seats || 0);
-                }, 0);
+                const seatCount = getSeatCountForCombo(combo);
                 return { combo, seatCount };
             })
             .filter((item) => item.seatCount >= majorityThreshold)
             .sort((a, b) => b.seatCount - a.seatCount);
+
+        if (minimalWinningOnlyEl.checked) {
+            majorityCombos = majorityCombos.filter((item) => isMinimalWinning(item.combo, item.seatCount));
+        }
 
         resultsOutput.innerHTML = '';
 
@@ -166,6 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         updateResults();
     });
+
+    minimalWinningOnlyEl.addEventListener('change', updateResults);
+    coalitionSizeFilterEl.addEventListener('change', updateResults);
 
     // Load data
     fetchCouncilData()

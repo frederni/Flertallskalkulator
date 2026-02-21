@@ -1,36 +1,22 @@
 import type { NavCategory } from '../types';
+import { getCouncilGroups } from './councils';
 
-export const linkCategories: NavCategory[] = [
-    {
-        categoryTitle: 'Storting og bystyre',
-        links: [
-            { href: 'index.html', title: 'Hjem' },
-            { href: 'council.html?council=stortinget', title: 'Stortinget' },
-            { href: 'council.html?council=oslo_council', title: 'Oslo bystyre' },
-        ],
-    },
-    {
-        categoryTitle: 'Bydelsutvalg',
-        links: [
-            { href: 'council.html?council=alna', title: 'Alna' },
-            { href: 'council.html?council=bjerke', title: 'Bjerke' },
-            { href: 'council.html?council=frogner', title: 'Frogner' },
-            { href: 'council.html?council=gamle_oslo', title: 'Gamle Oslo' },
-            { href: 'council.html?council=grorud', title: 'Grorud' },
-            { href: 'council.html?council=grunerlokka', title: 'Grünerløkka' },
-            { href: 'council.html?council=nordre_aker', title: 'Nordre Aker' },
-            { href: 'council.html?council=nordstrand', title: 'Nordstrand' },
-            { href: 'council.html?council=sagene', title: 'Sagene' },
-            { href: 'council.html?council=st_hanshaugen', title: 'St. Hanshaugen' },
-            { href: 'council.html?council=stovner', title: 'Stovner' },
-            { href: 'council.html?council=sondre_nordstrand', title: 'Søndre Nordstrand' },
-            { href: 'council.html?council=ullern', title: 'Ullern' },
-            { href: 'council.html?council=vestre_aker', title: 'Vestre Aker' },
-            { href: 'council.html?council=ostensjo', title: 'Østensjø' },
-        ],
-    },
-    {
-        categoryTitle: 'Verktøy',
-        links: [{ href: 'party-constellations.html', title: 'Konstellasjoner' }],
-    },
-];
+const councilCategories: NavCategory[] = getCouncilGroups().map((group) => ({
+    categoryTitle: group.label,
+    links: group.councils.map((council) => ({
+        href: `council.html?council=${council.id}`,
+        title: council.display,
+    })),
+}));
+
+const homeLink: NavCategory = {
+    categoryTitle: 'Hjem',
+    links: [{ href: 'index.html', title: 'Hjem' }],
+};
+
+const toolsCategory: NavCategory = {
+    categoryTitle: 'Verktøy',
+    links: [{ href: 'party-constellations.html', title: 'Konstellasjoner' }],
+};
+
+export const linkCategories: NavCategory[] = [homeLink, ...councilCategories, toolsCategory];

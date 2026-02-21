@@ -44,6 +44,19 @@
                     <button id="selectAllBtn">Velg alle</button>
                     <button id="clearAllBtn">Fjern alle</button>
                 </div>
+                <div class="constellation-filters">
+                    <label class="filter-checkbox" for="minimalWinningOnly">
+                        <input type="checkbox" id="minimalWinningOnly">
+                        Kun minimale flertall
+                    </label>
+                    <label for="coalitionSizeFilter">Koalisjonsstørrelse:</label>
+                    <select id="coalitionSizeFilter">
+                        <option value="all">Alle</option>
+                        <option value="2">2 partier</option>
+                        <option value="3">3 partier</option>
+                        <option value="4plus">4+ partier</option>
+                    </select>
+                </div>
             </div>
 
             <div class="results-container" id="resultsContainer">

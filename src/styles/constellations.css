@@ -139,3 +139,31 @@
     background-color: var(--color-green);
     color: white;
 }
+
+.constellation-filters {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.constellation-filters label {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.constellation-filters .filter-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-right: 0.5rem;
+}
+
+.constellation-filters select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: #fff;
+    color: var(--color-text);
+}

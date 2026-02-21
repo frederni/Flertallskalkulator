@@ -1,4 +1,4 @@
-import type { CouncilConfig } from '../types';
+import type { CouncilConfig, CouncilGroup } from '../types';
 
 const councils: CouncilConfig[] = [
     { id: 'stortinget', name: 'Stortinget', display: 'Stortinget', dataPath: 'data/stortinget.csv' },
@@ -20,10 +20,43 @@ const councils: CouncilConfig[] = [
     { id: 'ostensjo', name: 'Østensjø', display: 'Østensjø', dataPath: 'data/ostensjo.csv' },
 ];
 
+const councilGroupsConfig: { label: string; councilIds: string[] }[] = [
+    { label: 'Storting og bystyre', councilIds: ['stortinget', 'oslo_council'] },
+    {
+        label: 'Bydelsutvalg',
+        councilIds: [
+            'alna',
+            'bjerke',
+            'frogner',
+            'gamle_oslo',
+            'grorud',
+            'grunerlokka',
+            'nordre_aker',
+            'nordstrand',
+            'sagene',
+            'st_hanshaugen',
+            'stovner',
+            'sondre_nordstrand',
+            'ullern',
+            'vestre_aker',
+            'ostensjo',
+        ],
+    },
+];
+
 export function getCouncil(id: string): CouncilConfig | undefined {
     return councils.find((c) => c.id === id);
 }
 
 export function getAllCouncils(): CouncilConfig[] {
     return [...councils].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function getCouncilGroups(): CouncilGroup[] {
+    return councilGroupsConfig.map(({ label, councilIds }) => ({
+        label,
+        councils: councilIds
+            .map((id) => getCouncil(id))
+            .filter((council): council is CouncilConfig => Boolean(council)),
+    }));
 }
