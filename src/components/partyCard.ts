@@ -7,11 +7,11 @@ export function attachLogoFallback(
     initials: HTMLElement,
 ): void {
     logo.addEventListener('load', () => {
-        initials.style.display = 'none';
+        initials.classList.add('is-hidden');
     });
     logo.addEventListener('error', () => {
-        logo.style.display = 'none';
-        initials.style.display = 'inline-flex';
+        logo.classList.add('is-hidden');
+        initials.classList.remove('is-hidden');
     });
 }
 
@@ -32,11 +32,11 @@ export function createPartyCard(
     card.dataset[dataAttribute] = party.name;
     card.dataset.seats = String(party.seats);
     card.title = `${party.name} (${party.seats} seter)`;
+    card.style.setProperty('--party-color', party.color);
 
     const initials = document.createElement('div');
     initials.className = 'party-initials';
     initials.textContent = party.short;
-    initials.style.backgroundColor = party.color;
 
     const logoPath = getLogoPath(party.name);
     if (logoPath) {
@@ -79,37 +79,28 @@ export function createPartyChip(
     onClick?: () => void,
 ): HTMLSpanElement {
     const chip = document.createElement('span');
-    chip.className = 'party-chip';
-    chip.style.cursor = 'pointer';
-    chip.style.borderColor = party.color;
-    chip.style.backgroundColor = isSelected ? `${party.color}22` : '#e0e0e0';
-    chip.style.opacity = isSelected ? '1' : '0.5';
-    chip.style.transition = 'all 0.2s ease';
+    chip.className = `party-chip ${isSelected ? 'party-chip-selected' : 'party-chip-unselected'}`;
     chip.title = `Klikk for å ${isSelected ? 'fjerne' : 'velge'} ${party.name}`;
+    chip.style.setProperty('--party-color', party.color);
+    chip.style.setProperty('--party-color-alpha', `${party.color}22`);
 
     const initials = document.createElement('span');
-    initials.className = 'party-initials';
-    initials.style.height = '22px';
-    initials.style.width = '22px';
-    initials.style.fontSize = '0.65rem';
-    initials.style.marginBottom = '0';
+    initials.className = 'party-initials party-initials-small';
     initials.textContent = party.short;
-    initials.style.backgroundColor = isSelected ? party.color : '#999';
 
     const logoPath = getLogoPath(party.name);
     if (logoPath) {
         const logo = document.createElement('img');
-        logo.className = 'party-logo-small';
+        logo.className = `party-logo-small ${isSelected ? '' : 'party-chip-logo-dimmed'}`.trim();
         logo.src = logoPath;
         logo.alt = party.name;
-        logo.style.opacity = isSelected ? '1' : '0.5';
         attachLogoFallback(logo, initials);
         chip.appendChild(logo);
     }
 
     const label = document.createElement('span');
+    label.className = 'party-chip-label';
     label.textContent = `${party.name} (${party.seats})`;
-    label.style.color = isSelected ? '#333' : '#999';
 
     chip.appendChild(initials);
     chip.appendChild(label);
@@ -127,17 +118,12 @@ export function createPartyChip(
 export function createPartyTag(party: Party): HTMLDivElement {
     const tag = document.createElement('div');
     tag.className = 'party-tag';
-    tag.style.borderColor = party.color;
-    tag.style.backgroundColor = `${party.color}22`;
+    tag.style.setProperty('--party-color', party.color);
+    tag.style.setProperty('--party-color-alpha', `${party.color}22`);
 
     const initials = document.createElement('span');
-    initials.className = 'party-initials';
-    initials.style.height = '22px';
-    initials.style.width = '22px';
-    initials.style.fontSize = '0.65rem';
-    initials.style.marginBottom = '0';
+    initials.className = 'party-initials party-initials-small party-tag-initials';
     initials.textContent = party.short;
-    initials.style.backgroundColor = party.color;
 
     const logoPath = getLogoPath(party.name);
     if (logoPath) {

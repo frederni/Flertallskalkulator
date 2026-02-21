@@ -9,8 +9,9 @@ export function updateActionButtons(
 ): void {
     if (!selectAllBtn || !clearAllBtn) return;
 
-    selectAllBtn.style.backgroundColor =
-        totalCount > 0 && selectedCount === totalCount ? '#253325' : '#539760';
-    clearAllBtn.style.backgroundColor =
-        selectedCount === 0 ? '#253325' : '#539760';
+    selectAllBtn.classList.toggle(
+        'action-button-disabled',
+        totalCount > 0 && selectedCount === totalCount,
+    );
+    clearAllBtn.classList.toggle('action-button-disabled', selectedCount === 0);
 }

@@ -203,6 +203,11 @@ button,
     box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
 }
 
+#selectAllBtn.action-button-disabled,
+#clearAllBtn.action-button-disabled {
+    background-color: var(--dark-green);
+}
+
 /* === Footer === */
 footer {
     margin-top: 40px;
@@ -286,6 +291,17 @@ footer a:hover {
     font-size: 0.95rem;
 }
 
+.party-initials-small {
+    height: 22px;
+    width: 22px;
+    font-size: 0.65rem;
+    margin-bottom: 0;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
 .party-fullname {
     font-size: 0.85rem;
     color: var(--color-text-muted);
@@ -346,11 +362,42 @@ footer a:hover {
     font-weight: 600;
     transition: all 0.2s ease;
     cursor: pointer;
+    border-color: var(--party-color, transparent);
 }
 
 .party-chip:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.party-chip-selected {
+    background-color: var(--party-color-alpha);
+    opacity: 1;
+}
+
+.party-chip-unselected {
+    background-color: #e0e0e0;
+    opacity: 0.5;
+}
+
+.party-chip-selected .party-initials-small {
+    background-color: var(--party-color);
+}
+
+.party-chip-unselected .party-initials-small {
+    background-color: #999;
+}
+
+.party-chip-label {
+    color: #333;
+}
+
+.party-chip-unselected .party-chip-label {
+    color: #999;
+}
+
+.party-chip-logo-dimmed {
+    opacity: 0.5;
 }
 
 /* === Party Tag (for constellation results) === */
@@ -364,6 +411,12 @@ footer a:hover {
     font-size: 0.9em;
     border: 1.5px solid;
     color: var(--color-text);
+    border-color: var(--party-color);
+    background-color: var(--party-color-alpha);
+}
+
+.party-tag-initials {
+    background-color: var(--party-color);
 }
 
 .accent-link {
