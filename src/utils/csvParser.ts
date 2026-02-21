@@ -1,22 +1,33 @@
 import type { CsvRow } from '../types';
+import Papa from 'papaparse';
 
 /** Parse CSV text into an array of objects */
 export function parseCsv(text: string): CsvRow[] {
-    const lines = text.trim().split(/\r?\n/);
-    if (lines.length === 0) return [];
+    const parsed = Papa.parse<Record<string, string>>(text, {
+        header: true,
+        skipEmptyLines: true,
+        transformHeader: (header: string) => header.replace(/^\uFEFF/, '').trim().toLowerCase(),
+        transform: (value: string) => value.trim(),
+    });
 
-    const [headerLine, ...rows] = lines;
-    const headers = headerLine.split(',').map((h) => h.trim());
+    if (parsed.errors.length > 0) {
+        const firstError = parsed.errors[0];
+        throw new Error(`CSV parse error (${firstError.code}): ${firstError.message}`);
+    }
 
-    return rows
-        .filter((row) => row.trim().length > 0)
-        .map((row) => {
-            const values = row.split(',').map((v) => v.trim());
-            return headers.reduce<CsvRow>((acc, key, idx) => {
-                acc[key] = values[idx] || '';
-                return acc;
-            }, {} as CsvRow);
+    return parsed.data.map((row: Record<string, string>) => {
+        const normalized: CsvRow = {
+            party: (row.party || '').trim(),
+            seats: (row.seats || '').trim(),
+        };
+
+        Object.entries(row).forEach(([key, value]) => {
+            if (key === 'party' || key === 'seats') return;
+            normalized[key] = (value || '').toString().trim();
         });
+
+        return normalized;
+    });
 }
 
 /** Fetch and parse a CSV file */
