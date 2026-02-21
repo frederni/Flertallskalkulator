@@ -27,16 +27,68 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalSeatsEl = document.getElementById('totalSeats')!;
     const majorityThresholdEl = document.getElementById('majorityThreshold')!;
     const requiredVotesEl = document.getElementById('requiredVotes')!;
+    const shareLinkActions = document.getElementById('shareLinkActions') as HTMLDivElement;
+    const copyCoalitionLinkBtn = document.getElementById('copyCoalitionLinkBtn') as HTMLButtonElement;
+    const copyCoalitionLinkStatus = document.getElementById('copyCoalitionLinkStatus') as HTMLSpanElement;
     const councilTitle = document.getElementById('councilTitle');
     const councilHeading = document.getElementById('councilHeading');
     const councilDescription = document.getElementById('councilDescription');
     const constellationsLink = document.getElementById('constellationsLink') as HTMLAnchorElement | null;
 
     const selectedParties = new Set<string>();
+    const initialSelectedFromUrl = new Set(
+        (new URLSearchParams(window.location.search).get('parties') || '')
+            .split('|')
+            .map((name) => name.trim())
+            .filter(Boolean),
+    );
     let parties: Party[] = [];
     let totalSeats = 0;
     let majorityThreshold = 0;
     let hadMajority = false;
+    let copyStatusTimeoutId: number | undefined;
+
+    function setCopyStatus(message: string): void {
+        if (copyStatusTimeoutId !== undefined) {
+            window.clearTimeout(copyStatusTimeoutId);
+            copyStatusTimeoutId = undefined;
+        }
+
+        copyCoalitionLinkStatus.textContent = message;
+
+        if (message) {
+            copyStatusTimeoutId = window.setTimeout(() => {
+                copyCoalitionLinkStatus.textContent = '';
+                copyStatusTimeoutId = undefined;
+            }, 2000);
+        }
+    }
+
+    function getShareUrl(): string {
+        return window.location.href;
+    }
+
+    function updateUrlState(): void {
+        const url = new URL(window.location.href);
+        if (selectedParties.size > 0) {
+            url.searchParams.set('parties', Array.from(selectedParties).join('|'));
+        } else {
+            url.searchParams.delete('parties');
+        }
+        window.history.replaceState({}, '', url.toString());
+    }
+
+    function applyInitialSelectionFromUrl(): void {
+        if (initialSelectedFromUrl.size === 0) return;
+
+        const validPartyNames = new Set(parties.map((party) => party.name));
+        initialSelectedFromUrl.forEach((partyName) => {
+            if (!validPartyNames.has(partyName)) return;
+            selectedParties.add(partyName);
+            const card = document.querySelector(`[data-name="${partyName}"]`);
+            card?.classList.add('selected');
+        });
+    }
 
     function toggleParty(partyName: string): void {
         if (selectedParties.has(partyName)) {
@@ -102,6 +154,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderSelectedParties(selectedArray);
         updateActionButtons(selectAllBtn, clearAllBtn, parties.length, selectedParties.size);
+        updateUrlState();
+        shareLinkActions.hidden = selectedParties.size === 0;
+
+        if (selectedParties.size === 0) {
+            setCopyStatus('');
+        }
+
+        if (constellationsLink) {
+            const url = new URL(`party-constellations.html`, window.location.href);
+            const currentParams = new URLSearchParams(window.location.search);
+            const councilId = currentParams.get('council');
+            if (councilId) {
+                url.searchParams.set('council', councilId);
+            }
+            if (selectedParties.size > 0) {
+                url.searchParams.set('parties', Array.from(selectedParties).join('|'));
+            }
+            constellationsLink.href = `${url.pathname}${url.search}`;
+        }
     }
 
     function renderSelectedParties(selectedArray: string[]): void {
@@ -131,6 +202,15 @@ document.addEventListener('DOMContentLoaded', () => {
         updateResults();
     });
 
+    copyCoalitionLinkBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(getShareUrl());
+            setCopyStatus('Lenke kopiert');
+        } catch {
+            setCopyStatus('Kunne ikke kopiere lenke');
+        }
+    });
+
     // Load data
     fetchCouncilData()
         .then((data) => {
@@ -157,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderCards();
+            applyInitialSelectionFromUrl();
             updateResults();
         })
         .catch((error) => {

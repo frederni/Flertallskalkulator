@@ -96,6 +96,8 @@
     padding: 2rem 2.5rem;
     width: 90%;
     max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
     animation: slideUp 0.25s ease;
 }
@@ -166,6 +168,12 @@
 .district-link:hover {
     border-color: var(--accent-color);
     background: rgba(83, 151, 96, 0.08);
+    color: var(--accent-color);
+}
+
+.district-link-highlighted {
+    border-color: var(--accent-color);
+    background: rgba(83, 151, 96, 0.12);
     color: var(--accent-color);
 }
 

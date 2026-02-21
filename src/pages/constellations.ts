@@ -26,8 +26,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const coalitionSizeFilterEl = document.getElementById('coalitionSizeFilter') as HTMLSelectElement;
 
     const selectedParties = new Set<string>();
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialSelectedFromUrl = new Set(
+        (urlParams.get('parties') || '')
+            .split('|')
+            .map((name) => name.trim())
+            .filter(Boolean),
+    );
     let parties: Party[] = [];
     let majorityThreshold = 0;
+
+    const initialMinimal = urlParams.get('minimal') === '1';
+    const initialSize = urlParams.get('size');
+    minimalWinningOnlyEl.checked = initialMinimal;
+    if (initialSize && ['all', '2', '3', '4plus'].includes(initialSize)) {
+        coalitionSizeFilterEl.value = initialSize;
+    }
+
+    function updateUrlState(): void {
+        const url = new URL(window.location.href);
+
+        if (selectedParties.size > 0) {
+            url.searchParams.set('parties', Array.from(selectedParties).join('|'));
+        } else {
+            url.searchParams.delete('parties');
+        }
+
+        if (minimalWinningOnlyEl.checked) {
+            url.searchParams.set('minimal', '1');
+        } else {
+            url.searchParams.delete('minimal');
+        }
+
+        if (coalitionSizeFilterEl.value !== 'all') {
+            url.searchParams.set('size', coalitionSizeFilterEl.value);
+        } else {
+            url.searchParams.delete('size');
+        }
+
+        window.history.replaceState({}, '', url.toString());
+    }
+
+    function applyInitialSelectionFromUrl(): void {
+        if (initialSelectedFromUrl.size === 0) return;
+
+        const validPartyNames = new Set(parties.map((party) => party.name));
+        initialSelectedFromUrl.forEach((partyName) => {
+            if (!validPartyNames.has(partyName)) return;
+            selectedParties.add(partyName);
+            const card = document.querySelector(`[data-party-name="${partyName}"]`);
+            card?.classList.add('selected');
+        });
+    }
 
     // Populate council selector with optgroups
     const currentCouncilId = getCouncilIdFromUrl();
@@ -81,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
     councilSelect.addEventListener('change', () => {
         const url = new URL(window.location.href);
         url.searchParams.set('council', councilSelect.value);
+        url.searchParams.delete('parties');
         window.location.href = url.toString();
     });
 
@@ -108,6 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateResults(): void {
+        updateUrlState();
+
         if (selectedParties.size < 2) {
             resultsOutput.innerHTML =
                 '<p class="placeholder-text">Velg to eller flere partier for å se flertallskombinasjoner.</p>';
@@ -201,7 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
             majorityThresholdEl.textContent = String(data.majorityThreshold);
 
             renderCards();
+            applyInitialSelectionFromUrl();
             updateActionButtons(selectAllBtn, clearAllBtn, parties.length, selectedParties.size);
+            updateResults();
         })
         .catch((error) => {
             console.error('Failed to load data:', error);

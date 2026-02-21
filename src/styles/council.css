@@ -188,6 +188,44 @@
     min-height: 30px;
 }
 
+.share-link-actions {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.copy-link-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--primary-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.copy-link-trigger:hover {
+    color: var(--accent-color);
+}
+
+.copy-link-trigger:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+.share-link-status {
+    font-size: 0.9rem;
+    color: var(--neutral-color);
+    min-height: 1.2rem;
+}
+
 /* === Council Responsive === */
 @media (max-width: 1024px) {
     .two-column {
