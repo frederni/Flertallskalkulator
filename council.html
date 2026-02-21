@@ -31,6 +31,22 @@
                         <button class="btn-secondary" id="clearAllBtn">Fjern alle</button>
                     </div>
 
+                    <div class="preset-controls">
+                        <h3 class="preset-controls-title">Presets</h3>
+                        <div class="preset-save-row">
+                            <input id="presetNameInput" type="text" placeholder="Navn på preset" />
+                            <button id="savePresetBtn" type="button">Lagre</button>
+                        </div>
+                        <div class="preset-manage-row">
+                            <select id="presetSelect">
+                                <option value="">Velg preset…</option>
+                            </select>
+                            <button id="loadPresetBtn" type="button">Last inn</button>
+                            <button id="deletePresetBtn" type="button">Slett</button>
+                        </div>
+                        <p class="preset-status" id="presetStatus" aria-live="polite"></p>
+                    </div>
+
                     <div class="share-link-actions" id="shareLinkActions" hidden>
                         <button class="copy-link-trigger" id="copyCoalitionLinkBtn" type="button">
                             <i class="fa-solid fa-link" aria-hidden="true"></i>

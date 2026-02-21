@@ -167,3 +167,20 @@
     background: #fff;
     color: var(--color-text);
 }
+
+.locked-party-controls {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.locked-party-controls h3 {
+    margin: 0 0 6px;
+    color: var(--primary-color);
+    font-size: 1rem;
+}
+
+#lockedPartyTags {
+    margin-top: 8px;
+    min-height: 36px;
+}

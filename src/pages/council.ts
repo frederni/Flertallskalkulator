@@ -9,6 +9,14 @@ import { updateActionButtons } from '@/components/actionButtons';
 import { celebrateWithConfetti } from '@/components/confetti';
 import { fetchCouncilData } from '@/utils/councilData';
 import {
+    deleteCoalitionPreset,
+    getDefaultCoalitionPresets,
+    getCoalitionPreset,
+    readCoalitionPresets,
+    upsertCoalitionPreset,
+    type CoalitionPreset,
+} from '@/utils/presets';
+import {
     applyInitialCardSelection,
     clearAllPartyCards,
     createPartyIndex,
@@ -47,6 +55,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const majorityThresholdEl = getRequiredElement<HTMLElement>('majorityThreshold');
     const requiredVotesEl = getRequiredElement<HTMLElement>('requiredVotes');
     const shareLinkActions = getRequiredElement<HTMLDivElement>('shareLinkActions');
+    const presetNameInput = getRequiredElement<HTMLInputElement>('presetNameInput');
+    const savePresetBtn = getRequiredElement<HTMLButtonElement>('savePresetBtn');
+    const presetSelect = getRequiredElement<HTMLSelectElement>('presetSelect');
+    const loadPresetBtn = getRequiredElement<HTMLButtonElement>('loadPresetBtn');
+    const deletePresetBtn = getRequiredElement<HTMLButtonElement>('deletePresetBtn');
+    const presetStatus = getRequiredElement<HTMLParagraphElement>('presetStatus');
     const copyCoalitionLinkBtn = getRequiredElement<HTMLButtonElement>('copyCoalitionLinkBtn');
     const copyCoalitionLinkStatus = getRequiredElement<HTMLSpanElement>('copyCoalitionLinkStatus');
     const councilTitle = getOptionalElement<HTMLElement>('councilTitle');
@@ -62,6 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let majorityThreshold = 0;
     let hadMajority = false;
     let copyStatusTimeoutId: number | undefined;
+    let presetStatusTimeoutId: number | undefined;
+    let currentPresetScope = '';
+    let defaultPresets: CoalitionPreset[] = [];
 
     function setCopyStatus(message: string): void {
         if (copyStatusTimeoutId !== undefined) {
@@ -79,6 +96,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function setPresetStatus(message: string): void {
+        if (presetStatusTimeoutId !== undefined) {
+            window.clearTimeout(presetStatusTimeoutId);
+            presetStatusTimeoutId = undefined;
+        }
+
+        presetStatus.textContent = message;
+
+        if (message) {
+            presetStatusTimeoutId = window.setTimeout(() => {
+                presetStatus.textContent = '';
+                presetStatusTimeoutId = undefined;
+            }, 2500);
+        }
+    }
+
     function getShareUrl(): string {
         return window.location.href;
     }
@@ -93,6 +126,84 @@ document.addEventListener('DOMContentLoaded', () => {
         if (initialSelectedFromUrl.size === 0) return;
 
         applyInitialCardSelection(initialSelectedFromUrl, selectedParties, partyIndex.validNames, 'name');
+    }
+
+    function syncSelectedCardsToState(): void {
+        document.querySelectorAll('.party-card').forEach((card) => {
+            const element = card as HTMLElement;
+            const partyName = element.dataset.name;
+            if (!partyName) return;
+
+            element.classList.toggle('selected', selectedParties.has(partyName));
+        });
+    }
+
+    function populatePresetSelect(): void {
+        presetSelect.innerHTML = '';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Velg preset…';
+        presetSelect.appendChild(placeholder);
+
+        const appendPresetOptions = (
+            label: string,
+            presets: CoalitionPreset[],
+            valuePrefix: string,
+        ): void => {
+            if (presets.length === 0) return;
+
+            const group = document.createElement('optgroup');
+            group.label = label;
+
+            presets.forEach((preset) => {
+                const option = document.createElement('option');
+                option.value = `${valuePrefix}:${preset.name}`;
+                option.textContent = `${preset.name} (${preset.parties.length})`;
+                group.appendChild(option);
+            });
+
+            presetSelect.appendChild(group);
+        };
+
+        appendPresetOptions('Standardpresets', defaultPresets, 'default');
+
+        if (!currentPresetScope) return;
+
+        const customPresets = readCoalitionPresets(currentPresetScope).filter((preset) =>
+            !defaultPresets.some((defaultPreset) => defaultPreset.name === preset.name),
+        );
+        appendPresetOptions('Mine presets', customPresets, 'custom');
+    }
+
+    function resolvePresetFromSelectionValue(selectionValue: string): CoalitionPreset | null {
+        if (!selectionValue) return null;
+
+        const [kind, ...nameParts] = selectionValue.split(':');
+        const presetName = nameParts.join(':').trim();
+        if (!presetName) return null;
+
+        if (kind === 'default') {
+            return defaultPresets.find((preset) => preset.name === presetName) ?? null;
+        }
+
+        if (kind === 'custom' && currentPresetScope) {
+            return getCoalitionPreset(currentPresetScope, presetName);
+        }
+
+        return null;
+    }
+
+    function applyPresetParties(partyNames: string[]): void {
+        selectedParties.clear();
+        partyNames.forEach((partyName) => {
+            if (partyIndex.validNames.has(partyName)) {
+                selectedParties.add(partyName);
+            }
+        });
+
+        syncSelectedCardsToState();
+        updateResults();
     }
 
     function toggleParty(partyName: string): void {
@@ -205,6 +316,61 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    savePresetBtn.addEventListener('click', () => {
+        if (!currentPresetScope) return;
+
+        const name = presetNameInput.value.trim();
+        if (!name) {
+            setPresetStatus('Skriv inn et navn for preset.');
+            return;
+        }
+
+        if (selectedParties.size === 0) {
+            setPresetStatus('Velg minst ett parti før du lagrer.');
+            return;
+        }
+
+        upsertCoalitionPreset(currentPresetScope, name, Array.from(selectedParties));
+        presetNameInput.value = '';
+        populatePresetSelect();
+        presetSelect.value = `custom:${name}`;
+        setPresetStatus('Preset lagret.');
+    });
+
+    loadPresetBtn.addEventListener('click', () => {
+        if (!currentPresetScope) return;
+
+        const preset = resolvePresetFromSelectionValue(presetSelect.value);
+        if (!preset) {
+            setPresetStatus('Velg en preset først.');
+            return;
+        }
+
+        applyPresetParties(preset.parties);
+        setPresetStatus('Preset lastet inn.');
+    });
+
+    deletePresetBtn.addEventListener('click', () => {
+        if (!currentPresetScope) return;
+
+        const selectedValue = presetSelect.value;
+        if (!selectedValue) {
+            setPresetStatus('Velg en preset å slette.');
+            return;
+        }
+
+        if (selectedValue.startsWith('default:')) {
+            setPresetStatus('Standardpresets kan ikke slettes.');
+            return;
+        }
+
+        const presetName = selectedValue.replace(/^custom:/, '').trim();
+
+        deleteCoalitionPreset(currentPresetScope, presetName);
+        populatePresetSelect();
+        setPresetStatus('Preset slettet.');
+    });
+
     // Load data
     fetchCouncilData()
         .then((data) => {
@@ -212,6 +378,8 @@ document.addEventListener('DOMContentLoaded', () => {
             partyIndex = createPartyIndex(parties);
             totalSeats = data.totalSeats;
             majorityThreshold = data.majorityThreshold;
+            currentPresetScope = `council:${data.council.id}`;
+            defaultPresets = getDefaultCoalitionPresets(parties.map((party) => party.name));
 
             if (councilTitle) {
                 councilTitle.textContent = data.council.display;
@@ -232,6 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderCards();
+            populatePresetSelect();
             applyInitialSelectionFromUrl();
             updateResults();
         })

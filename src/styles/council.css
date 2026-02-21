@@ -226,6 +226,55 @@
     min-height: 1.2rem;
 }
 
+.preset-controls {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--color-bg-main);
+}
+
+.preset-controls-title {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    color: var(--primary-color);
+}
+
+.preset-save-row,
+.preset-manage-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.preset-save-row input,
+.preset-manage-row select {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    color: var(--color-text);
+}
+
+.preset-save-row button,
+.preset-manage-row button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--color-green);
+    color: #fff;
+    box-shadow: none;
+}
+
+.preset-status {
+    margin: 0;
+    min-height: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--neutral-color);
+}
+
 /* === Council Responsive === */
 @media (max-width: 1024px) {
     .two-column {

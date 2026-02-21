@@ -4,7 +4,7 @@ import '../styles/navigation.css';
 import '../styles/constellations.css';
 import { initNavigation } from '@/components/navigation';
 import { initFooter } from '@/components/footer';
-import { createPartyCard, createPartyTag } from '@/components/partyCard';
+import { createPartyCard, createPartyChip, createPartyTag } from '@/components/partyCard';
 import { updateActionButtons } from '@/components/actionButtons';
 import { fetchCouncilData, getCouncilIdFromUrl } from '@/utils/councilData';
 import { getCouncilGroups } from '@/config/councils';
@@ -47,9 +47,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const councilSelect = getRequiredElement<HTMLSelectElement>('councilSelect');
     const minimalWinningOnlyEl = getRequiredElement<HTMLInputElement>('minimalWinningOnly');
     const coalitionSizeFilterEl = getRequiredElement<HTMLSelectElement>('coalitionSizeFilter');
+    const lockedPartyControls = getRequiredElement<HTMLDivElement>('lockedPartyControls');
+    const lockedPartyTags = getRequiredElement<HTMLDivElement>('lockedPartyTags');
 
     const selectedParties = new Set<string>();
+    const lockedParties = new Set<string>();
     const initialSelectedFromUrl = new Set(readListParam(URL_PARAM.parties));
+    const initialLockedFromUrl = new Set(readListParam(URL_PARAM.locked));
     let parties: Party[] = [];
     let partyIndex = createPartyIndex([]);
     let majorityThreshold = 0;
@@ -64,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateUrlState(): void {
         const params = getSearchParams();
         writeListParam(params, URL_PARAM.parties, Array.from(selectedParties));
+        writeListParam(params, URL_PARAM.locked, Array.from(lockedParties));
         writeFlagParam(params, URL_PARAM.minimal, minimalWinningOnlyEl.checked);
         writeOptionalParam(
             params,
@@ -81,6 +86,46 @@ document.addEventListener('DOMContentLoaded', () => {
         if (initialSelectedFromUrl.size === 0) return;
 
         applyInitialCardSelection(initialSelectedFromUrl, selectedParties, partyIndex.validNames, 'party-name');
+
+        initialLockedFromUrl.forEach((partyName) => {
+            if (selectedParties.has(partyName)) {
+                lockedParties.add(partyName);
+            }
+        });
+    }
+
+    function pruneLockedParties(): void {
+        Array.from(lockedParties).forEach((partyName) => {
+            if (!selectedParties.has(partyName)) {
+                lockedParties.delete(partyName);
+            }
+        });
+    }
+
+    function renderLockedParties(): void {
+        lockedPartyTags.innerHTML = '';
+        const selectedArray = Array.from(selectedParties);
+        lockedPartyControls.hidden = selectedArray.length < 2;
+
+        selectedArray.forEach((partyName) => {
+            const party = partyIndex.byName.get(partyName);
+            if (!party) return;
+
+            const isLocked = lockedParties.has(partyName);
+            const chip = createPartyChip(party, isLocked, () => {
+                if (lockedParties.has(partyName)) {
+                    lockedParties.delete(partyName);
+                } else {
+                    lockedParties.add(partyName);
+                }
+                updateResults();
+            });
+
+            chip.title = isLocked
+                ? `Klikk for å låse opp ${party.name}`
+                : `Klikk for å låse ${party.name}`;
+            lockedPartyTags.appendChild(chip);
+        });
     }
 
     const currentCouncilId = getCouncilIdFromUrl();
@@ -124,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function toggleParty(partyName: string, card: HTMLDivElement): void {
         if (selectedParties.has(partyName)) {
             selectedParties.delete(partyName);
+            lockedParties.delete(partyName);
             card.classList.remove('selected');
         } else {
             selectedParties.add(partyName);
@@ -145,7 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateResults(): void {
+        pruneLockedParties();
         updateUrlState();
+        renderLockedParties();
 
         if (selectedParties.size < 2) {
             setResultsPlaceholder('Velg to eller flere partier for å se flertallskombinasjoner.');
@@ -167,6 +215,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (minimalWinningOnlyEl.checked) {
             majorityCombos = majorityCombos.filter((item) => isMinimalWinning(item.combo, item.seatCount));
+        }
+
+        if (lockedParties.size > 0) {
+            majorityCombos = majorityCombos.filter((item) =>
+                Array.from(lockedParties).every((lockedParty) => item.combo.includes(lockedParty))
+            );
         }
 
         resultsOutput.innerHTML = '';
@@ -213,6 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     clearAllBtn.addEventListener('click', () => {
         clearAllPartyCards(selectedParties);
+        lockedParties.clear();
         updateResults();
     });
 
