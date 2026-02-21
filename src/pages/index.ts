@@ -5,14 +5,21 @@ import '../styles/home.css';
 import { initNavigation } from '../components/navigation';
 import { initFooter } from '../components/footer';
 import { getCouncilGroups } from '../config/councils';
+import { URL_PARAM } from '../config/urlParams';
+import { getRequiredElement } from '../utils/dom';
+import {
+    getSearchParams,
+    readParam,
+    replaceSearchParams,
+    writeFlagParam,
+    writeOptionalParam,
+} from '../utils/urlState';
 
 function initDistrictModal(): void {
-    const card = document.getElementById('bydelsCard');
-    const overlay = document.getElementById('districtOverlay');
-    const closeBtn = document.getElementById('districtClose');
-    const districtLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.district-link'));
-
-    if (!card || !overlay || !closeBtn) return;
+    const card = getRequiredElement<HTMLDivElement>('bydelsCard');
+    const overlay = getRequiredElement<HTMLDivElement>('districtOverlay');
+    const closeBtn = getRequiredElement<HTMLButtonElement>('districtClose');
+    const districtGrid = getRequiredElement<HTMLDivElement>('districtGrid');
 
     const modalCard = card;
     const modalOverlay = overlay;
@@ -20,32 +27,36 @@ function initDistrictModal(): void {
     let activeDistrictId: string | undefined;
 
     const districtGroup = getCouncilGroups().find((group) => group.label === 'Bydelsutvalg');
-    const validDistrictIds = new Set((districtGroup?.councils || []).map((council) => council.id));
+    const districtCouncils = districtGroup?.councils || [];
+    const validDistrictIds = new Set(districtCouncils.map((council) => council.id));
+
+    districtGrid.innerHTML = '';
+    districtCouncils.forEach((council) => {
+        const link = document.createElement('a');
+        link.href = `council.html?${URL_PARAM.council}=${council.id}`;
+        link.className = 'district-link';
+        link.textContent = council.display;
+        districtGrid.appendChild(link);
+    });
+
+    const districtLinks = Array.from(districtGrid.querySelectorAll<HTMLAnchorElement>('.district-link'));
 
     function getDistrictLinkById(districtId: string): HTMLAnchorElement | undefined {
         return districtLinks.find((link) => {
             const href = new URL(link.href, window.location.origin);
-            return href.searchParams.get('council') === districtId;
+            return href.searchParams.get(URL_PARAM.council) === districtId;
         });
     }
 
     function syncUrlState(isOpen: boolean, districtId?: string): void {
-        const url = new URL(window.location.href);
-
-        if (isOpen) {
-            url.searchParams.set('districtModal', '1');
-        } else {
-            url.searchParams.delete('districtModal');
-            url.searchParams.delete('district');
-        }
-
-        if (districtId && validDistrictIds.has(districtId)) {
-            url.searchParams.set('district', districtId);
-        } else if (isOpen) {
-            url.searchParams.delete('district');
-        }
-
-        window.history.replaceState({}, '', url.toString());
+        const params = getSearchParams();
+        writeFlagParam(params, URL_PARAM.districtModal, isOpen);
+        writeOptionalParam(
+            params,
+            URL_PARAM.district,
+            isOpen && districtId && validDistrictIds.has(districtId) ? districtId : null,
+        );
+        replaceSearchParams(params);
     }
 
     function clearHighlightedDistrict(): void {
@@ -105,16 +116,15 @@ function initDistrictModal(): void {
     districtLinks.forEach((link) => {
         link.addEventListener('click', () => {
             const href = new URL(link.href, window.location.origin);
-            const districtId = href.searchParams.get('council');
+            const districtId = href.searchParams.get(URL_PARAM.council);
             if (!districtId || !validDistrictIds.has(districtId)) return;
             activeDistrictId = districtId;
             syncUrlState(true, districtId);
         });
     });
 
-    const params = new URLSearchParams(window.location.search);
-    const deepLinkedDistrict = params.get('district');
-    const shouldOpenFromUrl = params.get('districtModal') === '1' || Boolean(deepLinkedDistrict);
+    const deepLinkedDistrict = readParam(URL_PARAM.district);
+    const shouldOpenFromUrl = readParam(URL_PARAM.districtModal) === '1' || Boolean(deepLinkedDistrict);
 
     if (shouldOpenFromUrl) {
         openModal(deepLinkedDistrict && validDistrictIds.has(deepLinkedDistrict) ? deepLinkedDistrict : undefined);

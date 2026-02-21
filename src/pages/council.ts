@@ -8,41 +8,56 @@ import { createPartyCard, createPartyChip } from '../components/partyCard';
 import { updateActionButtons } from '../components/actionButtons';
 import { celebrateWithConfetti } from '../components/confetti';
 import { fetchCouncilData } from '../utils/councilData';
+import {
+    applyInitialCardSelection,
+    clearAllPartyCards,
+    createPartyIndex,
+    getSeatsForPartyNames,
+    selectAllPartyCards,
+} from '../utils/partyState';
+import { URL_PARAM } from '../config/urlParams';
+import {
+    getOptionalByDataAttribute,
+    getOptionalElement,
+    getRequiredElement,
+} from '../utils/dom';
+import {
+    getSearchParams,
+    readListParam,
+    replaceSearchParams,
+    writeListParam,
+} from '../utils/urlState';
 import type { Party } from '../types';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
     initFooter();
 
-    const partyGrid = document.getElementById('partyGrid')!;
-    const progressBar = document.getElementById('progressBar') as HTMLDivElement;
-    const votesForLabel = document.getElementById('votesFor')!;
-    const votesAgainstLabel = document.getElementById('votesAgainst')!;
-    const totalVotesFor = document.getElementById('totalVotesFor')!;
-    const totalVotesAgainst = document.getElementById('totalVotesAgainst')!;
-    const majorityStatus = document.getElementById('majorityStatus')!;
-    const selectedPartyTags = document.getElementById('selectedPartyTags')!;
-    const selectAllBtn = document.getElementById('selectAllBtn') as HTMLButtonElement;
-    const clearAllBtn = document.getElementById('clearAllBtn') as HTMLButtonElement;
-    const totalSeatsEl = document.getElementById('totalSeats')!;
-    const majorityThresholdEl = document.getElementById('majorityThreshold')!;
-    const requiredVotesEl = document.getElementById('requiredVotes')!;
-    const shareLinkActions = document.getElementById('shareLinkActions') as HTMLDivElement;
-    const copyCoalitionLinkBtn = document.getElementById('copyCoalitionLinkBtn') as HTMLButtonElement;
-    const copyCoalitionLinkStatus = document.getElementById('copyCoalitionLinkStatus') as HTMLSpanElement;
-    const councilTitle = document.getElementById('councilTitle');
-    const councilHeading = document.getElementById('councilHeading');
-    const councilDescription = document.getElementById('councilDescription');
-    const constellationsLink = document.getElementById('constellationsLink') as HTMLAnchorElement | null;
+    const partyGrid = getRequiredElement<HTMLDivElement>('partyGrid');
+    const progressBar = getRequiredElement<HTMLDivElement>('progressBar');
+    const votesForLabel = getRequiredElement<HTMLElement>('votesFor');
+    const votesAgainstLabel = getRequiredElement<HTMLElement>('votesAgainst');
+    const totalVotesFor = getRequiredElement<HTMLElement>('totalVotesFor');
+    const totalVotesAgainst = getRequiredElement<HTMLElement>('totalVotesAgainst');
+    const majorityStatus = getRequiredElement<HTMLElement>('majorityStatus');
+    const selectedPartyTags = getRequiredElement<HTMLElement>('selectedPartyTags');
+    const selectAllBtn = getRequiredElement<HTMLButtonElement>('selectAllBtn');
+    const clearAllBtn = getRequiredElement<HTMLButtonElement>('clearAllBtn');
+    const totalSeatsEl = getRequiredElement<HTMLElement>('totalSeats');
+    const majorityThresholdEl = getRequiredElement<HTMLElement>('majorityThreshold');
+    const requiredVotesEl = getRequiredElement<HTMLElement>('requiredVotes');
+    const shareLinkActions = getRequiredElement<HTMLDivElement>('shareLinkActions');
+    const copyCoalitionLinkBtn = getRequiredElement<HTMLButtonElement>('copyCoalitionLinkBtn');
+    const copyCoalitionLinkStatus = getRequiredElement<HTMLSpanElement>('copyCoalitionLinkStatus');
+    const councilTitle = getOptionalElement<HTMLElement>('councilTitle');
+    const councilHeading = getOptionalElement<HTMLElement>('councilHeading');
+    const councilDescription = getOptionalElement<HTMLElement>('councilDescription');
+    const constellationsLink = getOptionalElement<HTMLAnchorElement>('constellationsLink');
 
     const selectedParties = new Set<string>();
-    const initialSelectedFromUrl = new Set(
-        (new URLSearchParams(window.location.search).get('parties') || '')
-            .split('|')
-            .map((name) => name.trim())
-            .filter(Boolean),
-    );
+    const initialSelectedFromUrl = new Set(readListParam(URL_PARAM.parties));
     let parties: Party[] = [];
+    let partyIndex = createPartyIndex([]);
     let totalSeats = 0;
     let majorityThreshold = 0;
     let hadMajority = false;
@@ -69,25 +84,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateUrlState(): void {
-        const url = new URL(window.location.href);
-        if (selectedParties.size > 0) {
-            url.searchParams.set('parties', Array.from(selectedParties).join('|'));
-        } else {
-            url.searchParams.delete('parties');
-        }
-        window.history.replaceState({}, '', url.toString());
+        const params = getSearchParams();
+        writeListParam(params, URL_PARAM.parties, Array.from(selectedParties));
+        replaceSearchParams(params);
     }
 
     function applyInitialSelectionFromUrl(): void {
         if (initialSelectedFromUrl.size === 0) return;
 
-        const validPartyNames = new Set(parties.map((party) => party.name));
-        initialSelectedFromUrl.forEach((partyName) => {
-            if (!validPartyNames.has(partyName)) return;
-            selectedParties.add(partyName);
-            const card = document.querySelector(`[data-name="${partyName}"]`);
-            card?.classList.add('selected');
-        });
+        applyInitialCardSelection(initialSelectedFromUrl, selectedParties, partyIndex.validNames, 'name');
     }
 
     function toggleParty(partyName: string): void {
@@ -97,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedParties.add(partyName);
         }
 
-        const card = document.querySelector(`[data-name="${partyName}"]`);
+        const card = getOptionalByDataAttribute<HTMLElement>('name', partyName);
         if (card) {
             card.classList.toggle('selected');
         }
@@ -119,10 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateResults(): void {
         const selectedArray = Array.from(selectedParties);
-        const votesFor = selectedArray.reduce((sum, name) => {
-            const party = parties.find((p) => p.name === name);
-            return sum + (party?.seats || 0);
-        }, 0);
+        const votesFor = getSeatsForPartyNames(selectedArray, partyIndex.seatsByName);
 
         const votesAgainst = totalSeats - votesFor;
         const percent = totalSeats > 0 ? (votesFor / totalSeats) * 100 : 0;
@@ -163,14 +165,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (constellationsLink) {
             const url = new URL(`party-constellations.html`, window.location.href);
-            const currentParams = new URLSearchParams(window.location.search);
-            const councilId = currentParams.get('council');
+            const currentParams = getSearchParams();
+            const councilId = currentParams.get(URL_PARAM.council);
             if (councilId) {
-                url.searchParams.set('council', councilId);
+                url.searchParams.set(URL_PARAM.council, councilId);
             }
-            if (selectedParties.size > 0) {
-                url.searchParams.set('parties', Array.from(selectedParties).join('|'));
-            }
+
+            writeListParam(url.searchParams, URL_PARAM.parties, Array.from(selectedParties));
             constellationsLink.href = `${url.pathname}${url.search}`;
         }
     }
@@ -186,19 +187,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     selectAllBtn.addEventListener('click', () => {
-        selectedParties.clear();
-        document.querySelectorAll('.party-card').forEach((card) => {
-            card.classList.add('selected');
-            selectedParties.add((card as HTMLElement).dataset.name!);
-        });
+        selectAllPartyCards(selectedParties, 'name');
         updateResults();
     });
 
     clearAllBtn.addEventListener('click', () => {
-        selectedParties.clear();
-        document.querySelectorAll('.party-card').forEach((card) =>
-            card.classList.remove('selected'),
-        );
+        clearAllPartyCards(selectedParties);
         updateResults();
     });
 
@@ -215,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchCouncilData()
         .then((data) => {
             parties = data.parties;
+            partyIndex = createPartyIndex(parties);
             totalSeats = data.totalSeats;
             majorityThreshold = data.majorityThreshold;
 
